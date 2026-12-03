@@ -126,6 +126,8 @@ Range, article and chapter-wide scopes; cross-reference definitions ("has the sa
 
 - **Bill input: PDF upload or pasted text only** (decided 2026-11-17, option (a)). Typing a bill number just opens the Legislature's page so the user can download the PDF and drop it in. No relay and no local tool. Option (c), folding this feature into the local `nebraska-bill-packet` app, stays available as a later extension because both would feed the same plain-text pipeline.
 
+- **Statute source: full-text chapter pages** (decided 2026-12-03). `laws/laws-index/chapNN-full.html` holds every section of a chapter in the same layout as the single-section print view (bold "NN-NNN. Title." heading, body paragraphs, then `source`, `cross` and `anno` blocks). About 90 downloads replace the chapter-list-plus-sections crawl, and definitions sections are also found by their opening words, which closes most of the title-filter gap. The chapter indexes are still downloaded for section order and status, and as a cross-check. Not yet seen: a real saved chapter page in the repo (the test page is assembled from the print view; see `tests/fixtures/statutes/full/README.md`).
+
 ## Open decisions
 
-None at present. Next input needed: `statute_samples.zip` from `scripts/fetch_samples.py`.
+None at present. Next input needed: a run of `scripts/extract.bat` (send back `data/definitions.json` and `data/build_report.md`), and ideally one real saved full-text chapter page (for example chapter 48) for the tests.

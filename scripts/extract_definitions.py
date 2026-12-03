@@ -4,10 +4,14 @@
 Standard library only. Three steps, each safe to re-run:
 
   index   download the chapter list and every chapter's section index
-  fetch   download the candidate definitions sections (resumable)
+  fetch   download each chapter's full-text page (laws-index/chapNN-full.html);
+          any definitions-titled section missing from it is downloaded on its own
   build   parse the saved pages into data/definitions.json and a report
 
   all     index + fetch + build
+
+The full-text pages carry every section of a chapter, so definitions sections
+are found both by title and by their opening words ("As used in ...").
 
 Raw pages are cached under data/raw/ (not committed). The network steps need a
 machine that can reach nebraskalegislature.gov. `build` needs no network.
@@ -15,7 +19,6 @@ machine that can reach nebraskalegislature.gov. `build` needs no network.
 Examples:
   python scripts/extract_definitions.py all
   python scripts/extract_definitions.py fetch --chapters 48 49
-  python scripts/extract_definitions.py fetch --all-sections   # audit mode, very slow
   python scripts/extract_definitions.py build
 """
 import argparse
@@ -33,9 +36,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import nelaws  # noqa: E402
 
-SCRIPT_VERSION = "0.1.0"
+SCRIPT_VERSION = "0.2.0"
 BASE = "https://nebraskalegislature.gov/laws/"
-USER_AGENT = "RelevantDefinitions-extract/0.1 (legislative office tool)"
+USER_AGENT = "RelevantDefinitions-extract/0.2 (legislative office tool)"
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_RAW = ROOT / "data" / "raw"
 DEFAULT_OUT = ROOT / "data" / "definitions.json"
@@ -74,6 +77,7 @@ class Fetcher:
         self.delay = delay
         (self.raw / "chapters").mkdir(parents=True, exist_ok=True)
         (self.raw / "sections").mkdir(parents=True, exist_ok=True)
+        (self.raw / "full").mkdir(parents=True, exist_ok=True)
         self.log_path = self.raw / "fetch_log.jsonl"
         self.failures = []
 
@@ -143,29 +147,60 @@ def load_index(raw_dir):
     return chapters
 
 
+def full_url(label):
+    """Full-text page for a chapter label, or None if the label is not a plain number."""
+    if not label.isdigit():
+        return None
+    return BASE + f"laws-index/chap{int(label):02d}-full.html"
+
+
+def full_path(raw_dir, label):
+    return Path(raw_dir) / "full" / f"chap_{safe_name(label)}.html"
+
+
+def load_full(raw_dir, label):
+    """Parsed sections of a saved full-text page, or None if it was not downloaded."""
+    path = full_path(raw_dir, label)
+    if not path.exists():
+        return None
+    return nelaws.parse_full_chapter(path.read_bytes(), label)
+
+
+def is_title_candidate(row):
+    return row["status"] == "current" and bool(CANDIDATE_TITLE_RE.search(row["title"]))
+
+
 def cmd_fetch(args):
     index = load_index(args.raw)
     if not index:
         sys.exit("No chapter indexes found. Run the index step first.")
-    wanted = []
-    for chapter, rows in index.items():
-        if args.chapters and chapter not in args.chapters:
-            continue
-        for row in rows:
-            if row["status"] != "current":
-                continue
-            if args.all_sections or CANDIDATE_TITLE_RE.search(row["title"]):
-                wanted.append(row["section"])
+    labels = [c for c in index if not args.chapters or c in args.chapters]
     fetcher = Fetcher(args.raw, args.delay)
-    todo = [s for s in wanted if not (Path(args.raw) / "sections" / f"{safe_name(s)}.html").exists() or args.refresh]
-    print(f"{len(wanted)} candidate sections, {len(todo)} still to download "
-          f"(about {len(todo) * args.delay / 60:.0f} minutes)", flush=True)
+    todo = [c for c in labels if full_url(c) and (args.refresh or not full_path(args.raw, c).exists())]
+    print(f"{len(labels)} chapters, {len(todo)} full-text pages still to download "
+          f"(about {len(todo) * (args.delay + 2) / 60:.0f} minutes)", flush=True)
     try:
-        for n, section in enumerate(todo, 1):
+        for n, label in enumerate(todo, 1):
+            fetcher.get_to(full_url(label), full_path(args.raw, label), args.refresh)
+            if n % 5 == 0 or n == len(todo):
+                print(f"  chapters {n}/{len(todo)}", flush=True)
+
+        # Safety net: a definitions-titled section that the full page lacks (or
+        # whose chapter page failed) is downloaded on its own, the old way.
+        singles = []
+        for label in labels:
+            found = {s["section"] for s in (load_full(args.raw, label) or [])}
+            singles += [r["section"] for r in index[label] if is_title_candidate(r) and r["section"] not in found]
+        singles = [s for s in singles
+                   if args.refresh or not (Path(args.raw) / "sections" / f"{safe_name(s)}.html").exists()]
+        if singles:
+            print(f"{len(singles)} definitions-titled sections were not on a chapter page; "
+                  f"downloading them one by one (about {len(singles) * args.delay / 60:.0f} minutes)", flush=True)
+        for n, section in enumerate(singles, 1):
             url = BASE + "statutes.php?statute=" + urllib.parse.quote(section, safe=",.-")
             fetcher.get_to(url, Path(args.raw) / "sections" / f"{safe_name(section)}.html", args.refresh)
             if n % 25 == 0:
-                print(f"  {n}/{len(todo)}", flush=True)
+                print(f"  {n}/{len(singles)}", flush=True)
     except Blocked as exc:
         sys.exit(f"Stopped: {exc}. The site is refusing requests. Wait a while and run fetch again; "
                  "finished pages are kept.")
@@ -190,30 +225,92 @@ def retrieval_window(raw_dir):
     return (min(times), max(times)) if times else (None, None)
 
 
+def latest_date(values):
+    """Latest of 'July 18, 2026'-style dates, returned in the same form; None if none parse."""
+    best = None
+    for value in values:
+        try:
+            parsed = datetime.strptime(value.replace(".", ""), "%B %d, %Y")
+        except ValueError:
+            try:
+                parsed = datetime.strptime(value.replace(".", ""), "%b %d, %Y")
+            except ValueError:
+                continue
+        if best is None or parsed > best[0]:
+            best = (parsed, value)
+    return best[1] if best else None
+
+
 def build(raw_dir):
     """Parse cached pages. Returns (data, report)."""
     index = load_index(raw_dir)
     order = nelaws.SectionOrder(index)
     status_of = {row["section"]: row for rows in index.values() for row in rows}
 
-    pages, unreadable = {}, []
+    # Every current section with text, from the full-text chapter pages.
+    every, found_on, duplicates, full_chapters, unreadable = {}, {}, [], [], []
+    effective_dates, operative_later = [], []
+    for label in index:
+        parsed = load_full(raw_dir, label)
+        if parsed is None:
+            continue
+        if not parsed:
+            unreadable.append(full_path(raw_dir, label).name)
+            continue
+        full_chapters.append(label)
+        for page in parsed:
+            sec = page["section"]
+            if sec in found_on:
+                duplicates.append(sec)
+                continue
+            found_on[sec] = label
+            if page["effective_date"]:
+                effective_dates.append(page["effective_date"])
+            if page["operative_date"]:
+                operative_later.append((sec, page["operative_date"]))
+            if page["status"] == "current" and page["has_body"]:
+                every[sec] = page
+
+    # Single-section pages: the safety net for sections missing from a chapter page.
     for path in sorted((Path(raw_dir) / "sections").glob("*.html")):
         page = nelaws.parse_section_page(path.read_text(encoding="utf-8", errors="replace"))
         if page is None:
             unreadable.append(path.name)
             continue
-        pages[page["section"]] = page
+        if page["section"] not in every:
+            every[page["section"]] = page
 
-    acts = nelaws.build_act_table(pages.values())
+    # Candidates: a definitions-style title, or text that opens like a definitions section.
+    pages, found_by = {}, {}
+    for sec, page in every.items():
+        row = status_of.get(sec)
+        if row is not None and row["status"] != "current":
+            continue
+        if row is not None and row["title"] != page["title"]:
+            page = {**page, "title": row["title"]}  # the index title is the tested, authoritative one
+        title = page["title"]
+        if CANDIDATE_TITLE_RE.search(title):
+            pages[sec], found_by[sec] = page, "title"
+        elif nelaws.opens_like_definitions(page):
+            pages[sec], found_by[sec] = page, "text"
+
+    acts = nelaws.build_act_table(every.values())  # citation sentences can sit under any title
     scopes = {s: nelaws.parse_scope(p, acts) for s, p in pages.items()}
     nelaws.inherit_pointer_scopes(pages, scopes)
 
-    sections, review = [], []
+    sections, review, by_text, skipped_text = [], [], [], []
     for section, page in sorted(pages.items(), key=lambda kv: nelaws.section_sort_key(kv[0])):
         defs = nelaws.extract_definitions(page)
+        if defs["kind"] == "none":
+            defs = nelaws.extract_inline_definition(page) or defs
         title_says_defined = bool(re.search(r"defin", page["title"], re.I))
         if defs["kind"] == "none" and not title_says_defined:
             continue  # a how-cited page or other non-definitions section
+        if found_by[section] == "text" and (defs["kind"] == "none" or scopes[section]["type"] == "unparsed"):
+            # opens like a definition, but terms or scope are unclear: report it, do not publish it
+            skipped_text.append({"section": section, "title": page["title"],
+                                 "why": "no terms recognized" if defs["kind"] == "none" else "scope not understood"})
+            continue
         scope = scopes[section]
 
         # "this act": find the act whose ranges contain this section
@@ -256,18 +353,30 @@ def build(raw_dir):
         if defs["kind"] == "single" and scope["type"] == "unparsed":
             problems.append("single term taken from title, scope unknown")
         problems += [n for n in defs["notes"] if n.startswith(("gaps", "item numbers", "item numbering"))]
+        if section in duplicates:
+            problems.append("appears more than once on the chapter page (possibly a version with a later operative date)")
+        operative = page.get("operative_date")
+        if operative:
+            problems.append(f"chapter page shows an operative date of {operative}")
 
         record = {
             "section": section,
             "title": page["title"],
             "chapter": order.chapter_of.get(section, section.split("-")[0]),
             "scope": scope,
+            "found_by": found_by[section],
             "kind": defs["kind"],
             "terms": defs["terms"],
             "unparsed_items": defs["unparsed_items"],
             "needs_review": problems,
         }
+        if page.get("effective_date"):
+            record["effective_date"] = page["effective_date"]
+        if operative:
+            record["operative_date"] = operative
         sections.append(record)
+        if found_by[section] == "text":
+            by_text.append({"section": section, "title": page["title"], "terms": len(defs["terms"])})
         if problems:
             review.append({"section": section, "title": page["title"], "problems": problems, "notes": scope["notes"]})
 
@@ -279,7 +388,10 @@ def build(raw_dir):
             "retrieved_first": first,
             "retrieved_last": last,
             "built": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "note": "Candidate sections were chosen by title; see data/SOURCES.md for limits.",
+            "latest_effective_date": latest_date(effective_dates),
+            "chapters_from_full_pages": len(full_chapters),
+            "note": "Read from the full-text chapter pages; definitions sections found by title "
+                    "and by opening words. See data/SOURCES.md for limits.",
         },
         "acts": [{"name": v["name"], "ranges": v["ranges"], "source_section": v["source_section"]}
                  for v in sorted(acts.values(), key=lambda v: v["name"])],
@@ -290,6 +402,12 @@ def build(raw_dir):
         },
     }
 
+    index_current = {r["section"] for r in status_of.values() if r["status"] == "current"}
+    missing_from_full = sorted(
+        (s for s in index_current if found_on.get(s) is None and order.chapter_of.get(s) in full_chapters),
+        key=nelaws.section_sort_key)
+    not_in_index = sorted((s for s in found_on if s not in status_of), key=nelaws.section_sort_key)
+    no_full = [c for c in index if c not in full_chapters]
     scope_types = Counter(s["scope"]["type"] for s in sections)
     resolution = Counter(s["scope"]["resolution"].split(":")[0] for s in sections)
     report = {
@@ -300,6 +418,17 @@ def build(raw_dir):
         "last_section": next((rows[-1] for rows in reversed(list(index.values())) if rows), None),
         "first_current": next((r for rows in index.values() for r in rows if r["status"] == "current"), None),
         "last_current": next((r for rows in reversed(list(index.values())) for r in reversed(rows) if r["status"] == "current"), None),
+        "chapters_with_full_page": len(full_chapters),
+        "chapters_without_full_page": no_full,
+        "sections_on_full_pages": len(found_on),
+        "current_sections_with_text": len(every),
+        "missing_from_full_pages": missing_from_full,
+        "full_page_sections_not_in_index": not_in_index,
+        "duplicate_sections": sorted(set(duplicates), key=nelaws.section_sort_key),
+        "operative_later": operative_later,
+        "latest_effective_date": latest_date(effective_dates),
+        "found_by_text": by_text,
+        "skipped_text": skipped_text,
         "pages_parsed": len(pages),
         "pages_unreadable": unreadable,
         "acts_found": len(acts),
@@ -324,7 +453,12 @@ def render_report(report):
                            ("Last section in the index", report["last_section"]),
                            ("First current section", report["first_current"]),
                            ("Last current section", report["last_current"])) if r],
-        f"- Section pages parsed: {report['pages_parsed']}",
+        f"- Chapters read from full-text pages: {report['chapters_with_full_page']} of {report['chapters_indexed']}",
+        f"- Sections on the full-text pages: {report['sections_on_full_pages']} "
+        f"(current sections with text, including single-section pages: {report['current_sections_with_text']})",
+        f"- Latest Effective Date shown on the pages: {report['latest_effective_date'] or 'none found'}",
+        f"- Candidate definitions sections: {report['pages_parsed']} "
+        f"(found by opening words, not title: {len(report['found_by_text'])} listed)",
         f"- Acts with a citation section: {report['acts_found']}",
         f"- Definitions sections: {report['definition_sections']} "
         f"(clean: {report['clean_sections']}, needs review: {len(report['needs_review'])})",
@@ -332,6 +466,30 @@ def render_report(report):
         f"- Scope types: {report['scope_types']}",
         f"- Scope resolution: {report['scope_resolution']}",
     ]
+    checks = []
+    if report["chapters_without_full_page"]:
+        checks.append("- Chapters with no full-text page (title-matched sections fetched one by one instead): "
+                      + ", ".join(report["chapters_without_full_page"]))
+    if report["missing_from_full_pages"]:
+        miss = report["missing_from_full_pages"]
+        checks.append(f"- Current sections in the index but not found on their chapter page: {len(miss)}: "
+                      + ", ".join(miss[:40]) + (" ..." if len(miss) > 40 else ""))
+    if report["full_page_sections_not_in_index"]:
+        extra = report["full_page_sections_not_in_index"]
+        checks.append(f"- Sections on a chapter page but not in the index: {len(extra)}: "
+                      + ", ".join(extra[:40]) + (" ..." if len(extra) > 40 else ""))
+    if report["duplicate_sections"]:
+        checks.append("- Sections that appear twice on a chapter page: " + ", ".join(report["duplicate_sections"]))
+    if report["operative_later"]:
+        checks.append("- Sections with an Operative Date note: "
+                      + ", ".join(f"{s} ({d})" for s, d in report["operative_later"][:40]))
+    lines += ["", "## Chapter page checks", ""] + (checks or ["Every current section in the index was found on its chapter page."])
+    if report["found_by_text"]:
+        lines += ["", "## Found by opening words, not by title (spot-check these)", ""]
+        lines += [f"- {r['section']} {r['title']} ({r['terms']} terms)" for r in report["found_by_text"]]
+    if report["skipped_text"]:
+        lines += ["", "## Opened like definitions but left out (terms or scope unclear)", ""]
+        lines += [f"- {r['section']} {r['title']}: {r['why']}" for r in report["skipped_text"]]
     if report["pages_unreadable"]:
         lines += ["", "## Pages that could not be read", *[f"- {n}" for n in report["pages_unreadable"]]]
     lines += ["", "## Needs manual review", ""]
@@ -361,7 +519,6 @@ def main():
     parser.add_argument("--out", default=str(DEFAULT_OUT), help="output JSON path")
     parser.add_argument("--delay", type=float, default=1.5, help="seconds between requests")
     parser.add_argument("--chapters", nargs="*", help="limit to these chapter labels")
-    parser.add_argument("--all-sections", action="store_true", help="fetch every current section (audit)")
     parser.add_argument("--refresh", action="store_true", help="download again even if cached")
     args = parser.parse_args()
     if args.command in ("index", "all"):

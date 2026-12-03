@@ -94,6 +94,164 @@ def parse_section_page(page_html):
     return {"section": section, "title": title, "paragraphs": paragraphs, "has_body": bool(paragraphs)}
 
 
+# Full-chapter pages (laws/laws-index/chapNN-full.html). Each section is laid out
+# like the single-section print view: a bold "NN-NNN. Title." heading, body
+# paragraphs, then Source (with any Effective/Operative Date), Cross References
+# and Annotations blocks, which are never part of the body.
+_FULL_HEADING_RE = re.compile(
+    rf"<(strong|b)\b[^>]*>\s*(?P<section>{SECTION})\.\s*(?P<title>.*?)</\1>", re.S | re.I
+)
+_FULL_STOP_RE = re.compile(
+    r'<div[^>]*class="[^"]*\b(?:source|anno|cross)\b'
+    r"|<(?:strong|b)\b[^>]*>\s*(?:Source:?|Annotations|Cross References)\s*</(?:strong|b)>",
+    re.I,
+)
+_DATE_NOTE_RE = re.compile(r"(Effective|Operative)\s+Date:\s*([A-Z][a-z]+\.?\s+\d{1,2},\s+\d{4})")
+_BLOCK_BREAK_RE = re.compile(r"<br\s*/?>|</?(?:p|div|li|ul|ol|h\d|tr|table)\b[^>]*>", re.I)
+
+
+def decode_page(raw):
+    """Bytes -> text, honoring a declared charset (default UTF-8)."""
+    if isinstance(raw, str):
+        return raw
+    declared = re.search(rb'charset=["\']?([A-Za-z0-9_-]+)', raw[:4096])
+    encoding = declared.group(1).decode("ascii") if declared else "utf-8"
+    try:
+        return raw.decode(encoding, errors="replace")
+    except LookupError:
+        return raw.decode("utf-8", errors="replace")
+
+
+def _body_paragraphs(fragment):
+    """Body paragraphs of one section's HTML, Source/Annotations already cut off."""
+    paragraphs = [clean_text(p) for p in re.findall(r"<p\b[^>]*>(.*?)</p>", fragment, re.S | re.I)]
+    if not paragraphs:  # no <p> markup: fall back to line breaks
+        paragraphs = [clean_text(p) for p in _BLOCK_BREAK_RE.split(fragment)]
+    return [p for p in paragraphs if p]
+
+
+def _text_lines(page_html):
+    text = _BLOCK_BREAK_RE.sub("\n", re.sub(r"\s+", " ", page_html))  # source line breaks are not breaks
+    return [clean_text(line) for line in text.split("\n")]
+
+
+_TEXT_HEADING_RE = re.compile(rf"^(?P<section>{SECTION})\.\s+(?P<title>.+)$")
+_TEXT_STOP_RE = re.compile(r"^(?:Source:|Annotations\b|Cross References\b)")
+
+
+def _parse_full_by_text(page_html, chapter):
+    """Fallback when headings are not in bold tags: read the page as text lines."""
+    sections, current, skipping = [], None, False
+    for line in _text_lines(page_html):
+        if not line:
+            continue
+        heading = _TEXT_HEADING_RE.match(line)
+        if heading and (chapter is None or heading.group("section").split("-")[0] == chapter):
+            current = {"section": heading.group("section"), "title": heading.group("title").strip(),
+                       "paragraphs": [], "dates": []}
+            sections.append(current)
+            skipping = False
+            continue
+        if current is None:
+            continue
+        for kind, value in _DATE_NOTE_RE.findall(line):
+            current["dates"].append((kind.lower(), value))
+        if _TEXT_STOP_RE.match(line) or _DATE_NOTE_RE.match(line):
+            skipping = True
+        if not skipping:
+            current["paragraphs"].append(line)
+    return sections
+
+
+def parse_full_chapter(page_html, chapter=None):
+    """Split a full-chapter page into sections, in page order.
+
+    Returns a list of {section, title, status, transferred_to, paragraphs,
+    has_body, effective_date, operative_date}. paragraphs excludes the Source,
+    Cross References and Annotations blocks. When chapter is given, headings
+    for sections of other chapters (for example a quoted section number in
+    bold) are ignored.
+    """
+    page_html = decode_page(page_html)
+    headings = [
+        m for m in _FULL_HEADING_RE.finditer(page_html)
+        if chapter is None or m.group("section").split("-")[0] == chapter
+    ]
+    if headings:
+        raw = []
+        for i, match in enumerate(headings):
+            end = headings[i + 1].start() if i + 1 < len(headings) else len(page_html)
+            chunk = page_html[match.end():end]
+            stop = _FULL_STOP_RE.search(chunk)
+            body = chunk[: stop.start()] if stop else chunk
+            raw.append({
+                "section": html.unescape(match.group("section")),
+                "title": clean_text(match.group("title")),
+                "paragraphs": _body_paragraphs(body),
+                "dates": [(k.lower(), v) for k, v in _DATE_NOTE_RE.findall(clean_text(chunk))],
+            })
+    else:
+        raw = _parse_full_by_text(page_html, chapter)
+
+    out = []
+    for item in raw:
+        title = item["title"].strip()
+        status, moved_to = classify_title(title)
+        dates = dict(item["dates"])  # last one of each kind wins
+        paragraphs = item["paragraphs"] if status == "current" else []
+        out.append({
+            "section": item["section"],
+            "title": title,
+            "status": status,
+            "transferred_to": moved_to,
+            "paragraphs": paragraphs,
+            "has_body": bool(paragraphs),
+            "effective_date": dates.get("effective"),
+            "operative_date": dates.get("operative"),
+        })
+    return out
+
+
+# Sections whose titles do not mention definitions but whose text opens like a
+# definitions section. Only the first paragraph is tested.
+_DEF_OPENING_RE = re.compile(
+    r"^(?:As used in|As used throughout|For (?:the )?purposes of|When used in|"
+    r"Unless the context otherwise requires,? (?:as used in|for (?:the )?purposes of))\b",
+    re.I,
+)
+_INLINE_TERM_RE = re.compile(
+    r"^(?:As used in|As used throughout|For (?:the )?purposes of|When used in)\b[^:;]{0,250}?,\s*"
+    r"(?:unless the context otherwise requires,\s*)?"
+    r"(?:the\s+(?:term|terms|word|words|phrase)\s+)?[\"“]?(?P<term>[A-Za-z][\w’'\- ]{0,60}?)[\"”]?\s+"
+    r"(?P<verb>means|shall mean|has the same meaning|have the same meaning|includes|shall include)\b",
+    re.I,
+)
+
+
+def opens_like_definitions(page):
+    """True if the first paragraph starts like 'As used in ...' / 'For purposes of ...'."""
+    return bool(page["paragraphs"]) and bool(_DEF_OPENING_RE.match(page["paragraphs"][0]))
+
+
+def extract_inline_definition(page):
+    """'As used in sections X to Y, director means ...' -> one term, or None."""
+    if not page["paragraphs"]:
+        return None
+    match = _INLINE_TERM_RE.match(page["paragraphs"][0])
+    if not match:
+        return None
+    term = match.group("term").strip()
+    if not term or len(term.split()) > 6 or term.split()[0].lower() in ("the", "a", "an", "any", "this", "such"):
+        return None
+    return {
+        "kind": "inline",
+        "terms": [{"term": term, "number": None, "text": "\n".join(page["paragraphs"]), "from_text": True}],
+        "unparsed_items": [],
+        "repealed_items": 0,
+        "notes": ["single term read from the opening sentence"],
+    }
+
+
 # ------------------------------------------------------------------- ordering
 
 

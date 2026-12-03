@@ -2,6 +2,7 @@
 
 Run from the repository root:  python -m unittest discover -s tests/python
 """
+import re
 import sys
 import tempfile
 import unittest
@@ -184,6 +185,120 @@ class Build(unittest.TestCase):
         secs = {r["section"]: r for r in data["definition_sections"]}
         self.assertNotIn("48-601", secs)  # a how-cited page feeds the act table only
         self.assertEqual(secs["28-109"]["scope"]["act_name"], "Nebraska Criminal Code")
+
+
+def full48():
+    return nelaws.parse_full_chapter((FIX / "full" / "chap_48.html").read_bytes(), "48")
+
+
+class FullChapterPage(unittest.TestCase):
+    def test_print_view_body_matches_section_page(self):
+        # The full-chapter layout is the print view repeated; the real print page must read
+        # exactly like the real section page.
+        printed = nelaws.parse_full_chapter((FIX / "print_48-602.html").read_bytes(), "48")
+        self.assertEqual(len(printed), 1)
+        self.assertEqual(printed[0]["title"], "Terms, defined.")
+        self.assertEqual(printed[0]["paragraphs"], page("48-602")["paragraphs"])
+        self.assertEqual(printed[0]["effective_date"], "July 18, 2026")
+
+    def test_sections_in_page_order(self):
+        self.assertEqual(
+            [p["section"] for p in full48()],
+            ["48-104", "48-113", "48-114", "48-115", "48-146.01", "48-418",
+             "48-601", "48-602", "48-603", "48-605", "48-606"],
+        )
+
+    def test_bodies_match_section_pages(self):
+        by = {p["section"]: p for p in full48()}
+        for sec in ("48-114", "48-115", "48-601", "48-602", "48-603", "48-606"):
+            self.assertEqual(by[sec]["paragraphs"], page(sec)["paragraphs"], sec)
+
+    def test_source_cross_references_and_annotations_are_excluded(self):
+        text = " ".join(" ".join(p["paragraphs"]) for p in full48())
+        for marker in ("synthetic).", "Kaiser", "Administrative Procedure Act, see", "Quoted heading", "Laws 1937"):
+            self.assertNotIn(marker, text)
+
+    def test_repealed_and_transferred_stubs(self):
+        by = {p["section"]: p for p in full48()}
+        self.assertEqual(by["48-104"]["status"], "repealed")
+        self.assertFalse(by["48-104"]["has_body"])
+        self.assertEqual(by["48-146.01"]["status"], "transferred")
+        self.assertEqual(by["48-146.01"]["transferred_to"], "44-3,158")
+
+    def test_heading_of_another_chapter_is_ignored(self):
+        self.assertNotIn("28-101", [p["section"] for p in full48()])
+
+    def test_dates(self):
+        by = {p["section"]: p for p in full48()}
+        self.assertEqual(by["48-606"]["operative_date"], "January 1, 2027")
+        self.assertEqual(by["48-606"]["effective_date"], "July 18, 2026")
+        self.assertIsNone(by["48-603"]["operative_date"])
+
+    def test_text_fallback_without_bold_headings(self):
+        plain = re.sub(r"</?strong>", "", read("full", "chap_48.html"))
+        by = {p["section"]: p for p in nelaws.parse_full_chapter(plain, "48")}
+        self.assertIn("48-602", by)
+        self.assertEqual(by["48-602"]["paragraphs"], page("48-602")["paragraphs"])
+        self.assertNotIn("Kaiser", " ".join(by["48-114"]["paragraphs"]))
+
+    def test_charset_is_honored(self):
+        raw = '<meta charset="windows-1252"><strong>48-1. Test.</strong><p>Caf\xe9 means a place.</p>'.encode("cp1252")
+        self.assertEqual(nelaws.parse_full_chapter(raw, "48")[0]["paragraphs"], ["Café means a place."])
+
+
+class OpeningWords(unittest.TestCase):
+    def mk(self, *paragraphs, title="Commissioner; salary."):
+        return {"section": "48-605", "title": title, "paragraphs": list(paragraphs), "has_body": True}
+
+    def test_opens_like_definitions(self):
+        self.assertTrue(nelaws.opens_like_definitions(self.mk("As used in sections 48-601 to 48-669, director means x.")))
+        self.assertTrue(nelaws.opens_like_definitions(self.mk("For purposes of the Employment Security Law:")))
+        self.assertFalse(nelaws.opens_like_definitions(self.mk("The commissioner shall receive a salary.")))
+
+    def test_inline_term(self):
+        found = nelaws.extract_inline_definition(
+            self.mk("As used in sections 49-14,100 to 49-14,104, unless the context otherwise requires, "
+                    "candidate committee means a committee."))
+        self.assertEqual([t["term"] for t in found["terms"]], ["candidate committee"])
+
+    def test_inline_term_refuses_article_words(self):
+        self.assertIsNone(nelaws.extract_inline_definition(
+            self.mk("For purposes of this section, the department shall adopt rules.")))
+
+
+class BuildFromChapterPages(unittest.TestCase):
+    def test_build(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raw = Path(tmp)
+            for sub in ("chapters", "sections", "full"):
+                (raw / sub).mkdir()
+            for src in (FIX / "chapters").glob("*.html"):
+                (raw / "chapters" / src.name).write_bytes(src.read_bytes())
+            (raw / "full" / "chap_48.html").write_bytes((FIX / "full" / "chap_48.html").read_bytes())
+            # the safety net: 48-604 is not on the chapter page, but was downloaded on its own
+            (raw / "sections" / "statute_48-604.html").write_bytes((FIX / "sections" / "statute_48-604.html").read_bytes())
+            data, report = ed.build(raw)
+            rendered = ed.render_report(report)
+        secs = {r["section"]: r for r in data["definition_sections"]}
+        self.assertEqual(secs["48-602"]["found_by"], "title")
+        self.assertEqual(secs["48-602"]["scope"]["type"], "act")  # Employment Security Law, via 48-601
+        self.assertIn("48-604", secs)  # from the single-section safety net
+        self.assertEqual(secs["48-605"]["found_by"], "text")
+        self.assertEqual([t["term"] for t in secs["48-605"]["terms"]], ["base salary"])
+        self.assertEqual(secs["48-605"]["scope"]["ranges"], [["48-605", "48-605"]])
+        self.assertNotIn("48-601", secs)
+        self.assertNotIn("48-606", secs)  # not a definitions section
+        self.assertIn("48-604", report["missing_from_full_pages"])
+        self.assertEqual(data["meta"]["latest_effective_date"], "July 18, 2026")
+        self.assertEqual(data["meta"]["chapters_from_full_pages"], 1)
+        self.assertIn(("48-606", "January 1, 2027"), report["operative_later"])
+        self.assertIn("Found by opening words", rendered)
+        self.assertIn("28", report["chapters_without_full_page"])
+
+    def test_full_url(self):
+        self.assertEqual(ed.full_url("1"), "https://nebraskalegislature.gov/laws/laws-index/chap01-full.html")
+        self.assertEqual(ed.full_url("48"), "https://nebraskalegislature.gov/laws/laws-index/chap48-full.html")
+        self.assertIsNone(ed.full_url("2A"))
 
 
 if __name__ == "__main__":
