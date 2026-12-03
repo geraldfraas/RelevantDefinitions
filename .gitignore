@@ -5,3 +5,6 @@ node_modules/
 .DS_Store
 # raw scraped pages are large and reproducible; only extracted JSON is committed
 data/raw/
+# output of the one-off scripts/fetch_samples.py helper (the samples are already in tests/fixtures)
+scripts/statute_samples/
+scripts/statute_samples.zip

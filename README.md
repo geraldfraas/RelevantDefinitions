@@ -2,7 +2,7 @@
 
 A small tool for the Nebraska Legislature. Given a bill, it works out which sections of the Revised Statutes of Nebraska the bill cites, finds the definitions sections that govern those sections, and shows the defined terms that actually appear in the bill, each with its full definition and section citation.
 
-**Status:** Phase 2 (statute extraction): extractor written and tested on saved pages; the full statute build has not been run yet. Phase 3 (section detection): bill text normalization and citation detection written and tested on excerpts of two real documents; not yet tested on whole real bills or PDFs. The page is not started. See `docs/DESIGN.md`.
+**Status:** Phase 2 (statute extraction): extractor reads the Legislature's full-text chapter pages (since 12/3/2026); tested on saved pages and an assembled chapter page; the full statute build has not been run yet. Phase 3 (section detection): bill text normalization and citation detection written and tested on excerpts of two real documents; not yet tested on whole real bills or PDFs. The page is not started. See `docs/DESIGN.md`.
 
 ## What it does
 
@@ -47,7 +47,7 @@ Needs a machine that can reach nebraskalegislature.gov, and Python 3.11 or newer
 
     python scripts/extract_definitions.py all
 
-On Windows you can double-click `scripts/extract.bat`. It takes roughly one to two hours, can be stopped and restarted, and writes `data/definitions.json` and `data/build_report.md`. Then run the checks:
+On Windows you can double-click `scripts/extract.bat`. It downloads each chapter's section index and full-text page (`laws/laws-index/chapNN-full.html`), takes roughly five to fifteen minutes, can be stopped and restarted, and writes `data/definitions.json` and `data/build_report.md`. Then run the checks:
 
     python scripts/validate_definitions.py
     python -m unittest discover -s tests/python
