@@ -110,6 +110,13 @@ _DATE_NOTE_RE = re.compile(r"(Effective|Operative)\s+Date:\s*([A-Z][a-z]+\.?\s+\
 _BLOCK_BREAK_RE = re.compile(r"<br\s*/?>|</?(?:p|div|li|ul|ol|h\d|tr|table)\b[^>]*>", re.I)
 
 
+def same_chapter(section, chapter):
+    """True if section belongs to chapter; '1', '01' and 1 all name chapter 1."""
+    if chapter is None:
+        return True
+    return section.split("-")[0].lstrip("0") == str(chapter).strip().lstrip("0")
+
+
 def decode_page(raw):
     """Bytes -> text, honoring a declared charset (default UTF-8)."""
     if isinstance(raw, str):
@@ -146,7 +153,7 @@ def _parse_full_by_text(page_html, chapter):
         if not line:
             continue
         heading = _TEXT_HEADING_RE.match(line)
-        if heading and (chapter is None or heading.group("section").split("-")[0] == chapter):
+        if heading and same_chapter(heading.group("section"), chapter):
             current = {"section": heading.group("section"), "title": heading.group("title").strip(),
                        "paragraphs": [], "dates": []}
             sections.append(current)
@@ -175,7 +182,7 @@ def parse_full_chapter(page_html, chapter=None):
     page_html = decode_page(page_html)
     headings = [
         m for m in _FULL_HEADING_RE.finditer(page_html)
-        if chapter is None or m.group("section").split("-")[0] == chapter
+        if same_chapter(m.group("section"), chapter)
     ]
     if headings:
         raw = []

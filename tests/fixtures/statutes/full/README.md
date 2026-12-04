@@ -1,4 +1,9 @@
-# Full-chapter page fixture
+# Full-chapter page fixtures
+
+`real_chap_48.html` is chapter 48 exactly as downloaded from `laws/laws-index/chap48-full.html` on 2026-12-03
+(935 sections). The tests check it against the saved chapter index and section pages.
+
+## Assembled page
 
 `chap_48.html` imitates a full-text chapter page (`laws/laws-index/chapNN-full.html`). It is assembled, not
 downloaded: the layout copies the site's single-section print view (`../print_48-602.html`, which uses the same
