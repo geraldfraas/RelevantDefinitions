@@ -379,8 +379,8 @@ def build(raw_dir):
         if missing:
             problems.append("range endpoint not in section index")
         if scope["type"] == "pointer":
-            if not scope["ranges"]:
-                problems.append("'definitions found in' pointer: act not resolved")
+            if not scope["ranges"] and not scope.get("chapter"):
+                problems.append("'definitions found in' pointer: scope not resolved")
         elif defs["kind"] == "none":
             problems.append("no definitions recognized")
         if defs["unparsed_items"]:
