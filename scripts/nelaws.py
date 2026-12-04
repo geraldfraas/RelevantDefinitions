@@ -235,6 +235,22 @@ _INLINE_TERM_RE = re.compile(
 )
 
 
+_PURE_DEF_TITLE_RE = re.compile(r"(?:[^;]+, defined|Terms?, defined|Definitions?|Words and phrases, defined)\.", re.I)
+_DEF_START_RE = re.compile(
+    r"^(?:\(\w+\)\s*)*(?:The (?:term|words?|phrase)s? )?[\"“]?[A-Za-z][\w’'\-, ]{0,80}?[\"”]?,?\s+"
+    r"(?:shall mean|means|shall include|includes|has the (?:same )?meaning|is defined|shall be defined|"
+    r"shall be construed|refers to|is hereby declared to be)\b"
+)
+
+
+def is_embedded_definition(page):
+    """A substantive section that defines something in passing ("Conspiracy, defined; penalty"):
+    its title also names other topics and its text does not open with a definition."""
+    if _PURE_DEF_TITLE_RE.fullmatch(page["title"].strip()):
+        return False
+    return not (page["paragraphs"] and _DEF_START_RE.match(page["paragraphs"][0]))
+
+
 def opens_like_definitions(page):
     """True if the first paragraph starts like 'As used in ...' / 'For purposes of ...'."""
     return bool(page["paragraphs"]) and bool(_DEF_OPENING_RE.match(page["paragraphs"][0]))
@@ -333,12 +349,16 @@ def norm_act_name(name):
     return re.sub(r"\s+", " ", name).casefold()
 
 
+_NAME_END = r"\s*\.?[\"”]?\s*(?:$|(?<=[.\"”])\s+(?=[A-Z(]))"  # end of paragraph, or end of sentence
 _CITED_AS_RE = re.compile(
     r"(?:^|\.\s+)(?P<lead>.*?)\bshall\s+be\s+known\s+(?:and\s+(?:may\s+be\s+)?cited\s+)?as\s+the\s+"
-    r"(?P<name>[^.]+?)\s*\.?[\"”]?\s*$|"
-    r"(?P<lead2>.*?)\bmay\s+be\s+cited\s+as\s+the\s+(?P<name2>[^.]+?)\s*\.?[\"”]?\s*$",
+    rf"(?P<name>[^.]+?){_NAME_END}|"
+    rf"(?P<lead2>.*?)\bmay\s+be\s+cited\s+as\s+the\s+(?P<name2>[^.]+?){_NAME_END}",
     re.S,
 )
+
+
+_ACT_ENDING_RE = re.compile(r"\b(?:Act|Law|Code|Compact)(?:\s+of\s+\d{4})?$")
 
 
 def build_act_table(pages):
@@ -362,6 +382,8 @@ def build_act_table(pages):
         if not name or len(name) > 120:
             continue
         ranges = parse_section_list(lead or "") or None
+        if not ranges and not _ACT_ENDING_RE.search(name):
+            continue  # "a fund to be known as the ... Fund", "shall be known as the Lincoln Regional Center"
         table[norm_act_name(name)] = {
             "name": name,
             "ranges": ranges,
@@ -372,12 +394,12 @@ def build_act_table(pages):
 
 _UNLESS_RE = re.compile(r"unless the context (?:clearly |otherwise )?(?:otherwise )?(?:requires|indicates|is shown)", re.I)
 _INTRO_RE = re.compile(
-    r"\b(as used in|as used throughout|for purposes of|for the purposes of|when used in|"
-    r"for purposes of the definitions in|used in)\b",
+    r"\b(as used in|as used throughout|for purposes of|for the purposes? of|when used in|"
+    r"for purposes of the definitions in|used in|^in(?= (?:sections?|this|the) ))\b",
     re.I,
 )
 _WHERE_FOUND_RE = re.compile(
-    rf"definitions found in sections?\s+(?P<list>{_LIST_RE.pattern})", re.I
+    rf"definitions (?:found |contained |set out |set forth )?in sections?\s+(?P<list>{_LIST_RE.pattern})", re.I
 )
 _GLOBAL_RE = re.compile(r"words and phrases in the statutes of nebraska", re.I)
 
@@ -426,6 +448,8 @@ def parse_scope(page, act_table):
     """
     section = page["section"]
     lead = " ".join(page["paragraphs"][:2])[:700]
+    # Uniform-act tags such as "(RULLCA 1001)" and a leading "(1)" are not part of the scope sentence.
+    lead = re.sub(r"^(?:\([A-Z]{2,}[\w.\- ]*\)\s*)?(?:\(1\)\s*)?(?:\(a\)\s*)?", "", lead)
     result = {
         "type": "unparsed",
         "ranges": None,
@@ -468,11 +492,13 @@ def parse_scope(page, act_table):
     explicit = re.search(rf"\bsections?\s+(?P<list>{_LIST_RE.pattern})", window, re.I)
     if intro and explicit and explicit.start() < 60:
         ranges = parse_section_list(explicit.group("list"))
+        if re.search(r"\bthis section\b", window[: explicit.start()], re.I):
+            ranges = [[section, section]] + ranges  # "this section and section 30-3214"
         single = len(ranges) == 1 and ranges[0][0] == ranges[0][1]
         result.update(type="section" if single else "sections", ranges=ranges, resolution="explicit")
         return result
 
-    if intro and re.search(r"\bthis section\b", window[:80], re.I):
+    if intro and re.search(r"\bthis (?:section|rule)\b", window[:80], re.I):
         result.update(type="section", ranges=[[section, section]], resolution="explicit")
         return result
 
@@ -547,26 +573,43 @@ _VERB_RE = re.compile(
     r"\b(shall\s+mean\s+and\s+include|means\s+and\s+includes|shall\s+mean|shall\s+include|"
     r"shall\s+refer\s+to|shall\s+be\s+construed\s+to\s+mean|shall\s+have\s+the\s+same\s+meaning|"
     r"has\s+the\s+same\s+meaning|have\s+the\s+same\s+meaning|has\s+the\s+meaning|"
-    r"shall\s+signify|signif(?:y|ies)|means|includes|include|refers\s+to|is\s+defined\s+as|are\s+defined\s+as)\b"
+    r"has\s+the\s+definition\s+(?:found|given|provided|set\s+out)\s+in|shall\s+have\s+the\s+meaning|is\s+(?:as\s+)?defined\s+in|"
+    r"are\s+(?:as\s+)?defined\s+in|"
+    r"shall\s+signify|signif(?:y|ies)|means|includes|include|refers\s+to|is\s+defined\s+as|are\s+defined\s+as|"
+    r"mean)\b"  # plural "Successors mean ..."; lowercase only, so "Mean sea level means" still works
 )
 _CUT_RE = re.compile(
     r"\s+(?:when|as)\s+(?:used|applied|it\s+is)\b.*$|\s+used\s+in\b.*$|\s+as\s+used\b.*$"
     r"|,?\s+(?:with\s+respect\s+to|except|other\s+than|not\s+including|excluding)\b.*$"
-    r"|,\s+(?:when|if|for|in|within|unless|including)\b.*$",
+    r"|,\s+(?:when|if|for|in|within|unless|including|referring\s+to|however\s+(?:denominated|designated))\b.*$",
     re.I,
 )
-_ITEM_RE = re.compile(r"^\((\d{1,3})\)\s+(.*)$", re.S)
-_CROSS_RE = re.compile(r"(?:has|have|shall have) the same meaning as (?:in )?(?:section|sections)\s+(" + SECTION + ")", re.I)
+_ITEM_RE = re.compile(r"^\((\d{1,3})\)(?:\s+|(?=\([a-z]\)))(.*)$", re.S)  # "(4) Term" and "(4)(a) Term"
+_CROSS_RE = re.compile(
+    r"(?:(?:has|have|shall have) the same meaning as (?:in )?|has the definition (?:found|given|provided) in |"
+    r"(?:is|are) (?:as )?defined in )(?:section|sections)\s+(" + SECTION + ")", re.I)
 
 
 def _term_from_item(first_line):
     """Split '(n) Term shall mean ...' into (term, remainder) or None."""
+    first_line = re.sub(r"^\([a-z]\)\s*", "", first_line)  # "(a) Term means" from "(4)(a) Term means"
+    # "For purposes of sections 8-701 to 8-709, banking institution means ..." -> "banking institution means ..."
+    first_line = re.sub(
+        r"^(?:As used in|As used throughout|For (?:the )?purposes? of|When used in|In)\b[^:;]{0,250}?,\s*"
+        r"(?:unless the context otherwise requires,\s*)?(?=(?:the\s+(?:term|terms|word|words|phrase)\s+)?[\"“]?[A-Za-z][^,]{0,90}?\s+(?:means|shall mean|mean|includes|shall include|has the|is defined)\b)",
+        "", first_line)
     verb = _VERB_RE.search(first_line)
     if not verb:
         return None
     term = first_line[: verb.start()].strip()
-    term = _CUT_RE.sub("", term).strip().strip('"“”\'').strip()
-    if not term or len(term.split()) > 8 or term[0].islower() and term.split()[0] in ("the", "a", "an", "any"):
+    term = re.split(r"(?<=[a-z0-9)])\.\s+(?=[A-Z])", term)[-1]  # "This subsection applies until ... . Term"
+    term = re.sub(r"^Except (?:as (?:otherwise )?provided (?:in|by)|in) [^,]+,\s*", "", term)
+    term = re.sub(r"(?:\s+(?:shall|does|do|each|also|not|may|will|or))+$", "", term)  # "X shall not mean", "X each mean"
+    term = _CUT_RE.sub("", term).strip().strip('"“”\'').strip().rstrip(",;:").strip().strip('"“”\'').strip()
+    if not term or len(term.split()) > 12 or term[0].islower() and term.split()[0] in ("the", "a", "an", "any"):
+        return None
+    if (term in ("As", "In", "This") or term.endswith(",") or re.search(r"\bshall\b", term)
+            or term.lower().startswith(("any term", "for purposes", "as used", "any person who"))):
         return None
     if term.lower().startswith(("the term ", "term ")):
         term = re.sub(r"^(the )?terms? ", "", term, flags=re.I)
@@ -640,4 +683,14 @@ def extract_definitions(page):
                 "repealed_items": repealed,
                 "notes": ["term(s) taken from the section title"],
             }
+    # No usable title term (a long name, or a title without "defined"): read the opening sentence.
+    if not items and paragraphs and _DEF_START_RE.match(paragraphs[0]):
+        parsed = _term_from_item(paragraphs[0])
+        if parsed:
+            entry = {"term": parsed[0], "number": None, "text": "\n".join(paragraphs), "from_text": True}
+            cross = _CROSS_RE.search(paragraphs[0])
+            if cross:
+                entry["cross_ref"] = cross.group(1)
+            return {"kind": "single", "terms": [entry], "unparsed_items": [], "repealed_items": repealed,
+                    "notes": ["term taken from the opening sentence"]}
     return {"kind": "none", "terms": [], "unparsed_items": unparsed, "repealed_items": repealed, "notes": ["no definitions recognized"]}

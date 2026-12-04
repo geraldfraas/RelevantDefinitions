@@ -36,3 +36,10 @@ or double-click `scripts/extract.bat` on Windows. Then:
 Keep the old file as `definitions.previous.json` before rebuilding so the comparison works. Read `data/build_report.md`: every section listed under "Needs manual review" is shown to users as unresolved until it is fixed in the parser. Refresh after each legislative session, once the Revisor has published the updated statutes, and whenever a bill that passed changes a definition you care about.
 
 Raw downloaded pages go in `data/raw/` (not committed).
+
+## Definitions made in passing
+
+A section whose title also names other topics ("Conspiracy, defined; penalty") and whose text does not open
+with a definition and states no scope is not published as a definitions section. It is kept in
+`embedded_definitions` (section, title, chapter, terms) and listed in the build report, so the page can still
+show it as "also defined in" if wanted.

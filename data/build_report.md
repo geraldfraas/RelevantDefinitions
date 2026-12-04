@@ -9,12 +9,13 @@
 - Chapters read from full-text pages: 90 of 90
 - Sections on the full-text pages: 55676 (current sections with text, including single-section pages: 35860)
 - Latest Effective Date shown on the pages: July 18, 2026
-- Candidate definitions sections: 5391 (found by opening words, not title: 3 listed)
-- Acts with a citation section: 919
-- Definitions sections: 4401 (clean: 3717, needs review: 684)
-- Defined terms: 11638
-- Scope types: {'act': 3015, 'pointer': 172, 'sections': 763, 'section': 66, 'unparsed': 349, 'chapter': 35, 'all_statutes': 1}
-- Scope resolution: {'act_table': 1058, 'pointer': 2444, 'explicit': 559, 'none': 340}
+- Candidate definitions sections: 5391 (found by opening words, not title: 4 listed)
+- Acts with a citation section: 923
+- Definitions sections: 4295 (clean: 4038, needs review: 257)
+- Defined terms: 11839
+- Defined in passing inside other sections (not published): 108
+- Scope types: {'act': 3127, 'pointer': 185, 'sections': 800, 'section': 57, 'unparsed': 89, 'chapter': 36, 'all_statutes': 1}
+- Scope resolution: {'act_table': 1059, 'pointer': 2570, 'explicit': 577, 'none': 89}
 
 ## Chapter page checks
 
@@ -26,114 +27,144 @@
 - 8-2742 Adoption of federal law by reference. (13 terms)
 - 38-1714 Unprofessional conduct. (1 terms)
 - 44-102.01 Insurance; service contract excluded. (1 terms)
+- 81-1616 Procedures for insuring compliance with Nebraska Energy Code; costs; appeal. (1 terms)
+
+## Defined in passing inside other sections (108; kept in embedded_definitions, not published as definitions sections)
+
+- 3-148 Aircraft fuel tax; Aircraft Fuel Tax Fund; created; distribution; terms, defined.
+- 3-210 Municipality; costs; paid by appropriation of funds or bonds; cost, defined.
+- 8-356 Capital stock savings and loan association, defined; capital stock; how treated.
+- 8-1108.03 Federal covered security; filing fee; notice; open-end management company, face-amount certificate company, or unit investment trust; issue indefinite amount of securities; when.
+- 9-340.02 Pickle card units; dispensing devices; payment; definite profit; how remitted; delivery; credit; limitations.
+- 9-347 Gross proceeds; definite profit; use; restrictions; allocation of expenses.
+- 9-347.01 Definite profit; distribution; net profit; use.
+- 9-348 Segregation of definite profit; manner of payment; records; requirements.
+- 9-629 Gross proceeds; use; audit and legal expenses, defined.
+- 13-405 Definition or legal status of animal; political subdivision; limitation on power.
+- 13-2402 Political subdivision with defined benefit plan; notification required; actuarial experience study; valuation report; filing; report required; when; contents; failure to file; audit; costs.
+- 14-101 Cities of the metropolitan class, defined; population required; general powers.
+- 15-101 Cities of the primary class, defined; population required.
+- 16-101 Cities of the first class, defined; population required.
+- 17-101 City of the second class, defined; population; exception.
+- 17-201 Village, defined; incorporation; restriction on territory; condition; village board of trustees.
+- 17-961 Facility; acquisition or construction; management; facility, defined.
+- 18-1737 Handicapped or disabled persons; offstreet parking facility; onstreet parking; designation; removal of unauthorized vehicle; penalty; state agency, defined.
+- 18-1803 Revenue bonds; purpose; issuance; terms, defined.
+- 21-2,143 Entity conversion authorized; definitions.
+- 21-1401 Terms, defined; act, how cited.
+- 23-1118 Employees of certain counties or municipal counties; retirement benefits; establish; approval of voters; contribution rates; funds; investment; employees, defined; reports.
+- 23-2309 Defined contribution benefit; employee account, defined; interest credited to account.
+- 23-2309.01 Defined contribution benefit; employee account; investment options; procedures; administration.
+- 23-2310 Defined contribution benefit; employer account, defined; state investment officer; duties.
+- 23-2310.05 Defined contribution benefit; employer account; investment options; procedures; administration.
+- 23-2536 County service; classified and unclassified service, defined.
+- 23-3201 County assessor; elected; when; duties; county assessor, defined; additional salary for county clerk.
+- 23-3547 Hospital district; general powers; hospital, defined.
+- 24-729 Judges; retired; assignment; when; retired judge, defined.
+- 25-21,185.12 Civil actions to which contributory negligence is a defense; assumption of risk, defined; affirmative defense.
+- 25-1122 General and special verdicts; definitions; form of special verdicts generally.
+- 25-1142 New trial, defined; grounds.
+- 25-1301 Judgment, rendition of judgment, entry of judgment, decree, or final order, defined; records; clerk; duties.
+- 25-1902 Final order, defined; appeal.
+- 25-2227 Legal notices; week, defined.
+- 27-801 Rule 801. Definitions; statement, declarant, hearsay; statements which are not hearsay.
+- 27-1001 Rule 1001. Definitions; writings and recordings, photographs, original, and duplicate.
+- 28-107 Felony or misdemeanor, defined outside of code; how treated.
+- 28-202 Conspiracy, defined; penalty.
+- 28-204 Accessory to felony, defined; penalties.
+- 28-301 Compounding a felony, defined; penalty.
+- 28-307 Assisting suicide, defined; penalty.
+- 28-614 Tampering with publicly exhibited contest; penalty; contest, participant, official, defined.
+- 28-625 Criminal sale of a blank financial transaction device; penalties; blank financial transaction device, defined.
+- 28-709 Contributing to the delinquency of a child; penalty; definitions.
+- 28-908 Interfering with a fireman on official duty; penalty; fireman, defined.
+- 28-911 Abuse of public records; penalty; public record, defined.
+- 28-912 Escape; official detention, defined; knowingly permitting an escape; penalty; defense to prosecution.
+- 28-922 Tampering with physical evidence; penalty; physical evidence, defined.
+- 29-109 Terms not defined, how construed; titles, treatment.
+- 29-813 Search warrant; issuance; limitation; terms, defined.
+- 29-2221 Habitual criminal, defined; procedure for determination; hearing; penalties; effect of pardon.
+- 30-2349 Construction of generic terms to accord with relationships as defined for intestate succession.
+- 30-2902 Terms, defined; Revisor of Statutes; duties.
+- 31-228 Concurrent jurisdiction; watercourse, defined.
+- 31-727 Sanitary and improvement district; organized by proceedings in district court; purposes; powers; articles of association; contents; filing; real estate; conditions; terms, defined.
+- 39-892 Interstate bridges; terms, defined.
+- 39-1339 State highway system; connecting links, defined; duty of department.
+- 39-1702 County road purposes, defined; property acquisition; gift; purchase; exchange; eminent domain; authority of county board; annexation by city or village; effect.
+- 39-1713 Isolated land; access; affidavit; petition; hearing before county board; time; terms, defined.
+- 39-2208 Interim receipts; exchangeable for definitive bonds; mutilated, destroyed, stolen, or lost; replacement; security.
+- 43-512 Application for assistance; procedure; maximum monthly assistance; payment; transitional benefits; terms, defined.
+- 44-407.07 Law; operative date, defined.
+- 46-2,118 Instream appropriation; limited to defined stream segment.
+- 46-245 Irrigation canal, defined; laws applicable.
+- 46-585 Fiscal year, defined; audit; Auditor of Public Accounts; form; prescribe; filing; time.
+- 48-124 Dependents; terms, defined.
+- 48-144.01 Injuries; reports; time within which to file; notification; confidentiality; exceptions; terms, defined.
+- 48-628.15 Extended benefits; eligibility; seek or accept suitable work; suitable work, defined.
+- 50-105 Contempt, defined; punishment.
+- 54-301 Herd laws; stock grower, cattle drover, defined.
+- 55-104 Military code; definitions.
+- 55-105 Militia; classes, defined.
+- 55-153 National Guard; continuous service, defined.
+- 60-4,131 Sections; applicability to operation of commercial motor vehicles; terms, defined.
+- 60-6,213 Reckless driving, defined; double the maximum lawful speed limit; prima facie evidence.
+- 60-6,257 Windshield and windows; tinting; sunscreening; prohibited acts; terms, defined.
+- 66-527 Unlawful transportation; search and seizure; arrest; administrative penalty; terms, defined.
+- 66-1416 Sections; purpose; terms, defined.
+- 67-426 Continuation of partnership beyond definite term or particular undertaking.
+- 68-115 Legal settlement, defined; exclusions; minors; termination.
+- 70-625.02 Electric transmission facilities and interconnections, defined; policy of state.
+- 70-628.01 Joint exercise of powers by districts; agreement; terms and conditions; agent; powers and duties; prudent utility practice, defined; liabilities; sale, lease, merger, or consolidation; procedure.
+- 75-101 Public Service Commission; members; qualifications; terms, defined.
+- 75-365 Federal motor carrier regulations; definitions; applicability; report; requirements; adoption by reference; when effective.
+- 77-1359 Agricultural and horticultural land; legislative findings; terms, defined.
+- 77-1774 Collection of taxes; reciprocity with other states; taxes, defined.
+- 79-715 Eye protective devices; required; when; term, defined; commissioner; duties.
+- 79-777 Career academy; establishment and operation; duties; funding; department; define standards and criteria.
+- 79-878 Student teacher or intern; terms, defined.
+- 79-1101 Legislative findings and intent; terms, defined.
+- 81-2,149 State-certified seeds; plant parts; approval of standards; certification, defined.
+- 81-2,156 Hybrid seed corn; cross, defined.
+- 81-2,282 Adulteration of food; prohibited; adulteration, defined; deceptive trade practice.
+- 81-2,283 Misbranded food; prohibited; misbranded, defined.
+- 81-2,284 Deceptive packaging of food; prohibited; deceptively packed or packaged, defined.
+- 81-2,285 False advertisement regarding food; prohibited; false advertisement, defined.
+- 81-520.01 Statewide open burning ban; waiver; permit; fee; terms, defined.
+- 81-3720 County Visitors Improvement Fund; use; visitor attraction, defined.
+- 84-1310 Defined contribution benefit; employee account.
+- 84-1310.01 Defined contribution benefit; employee account; investment options; procedures; administration.
+- 84-1311 Defined contribution benefit; employer account; investment.
+- 84-1311.03 Defined contribution benefit; employer account; investment options; procedures; administration.
+- 85-9,139.01 Federal State Postsecondary Review Program; professional program, defined.
+- 85-901 Eye protective devices; required; when; term, defined; Commissioner of Education; duties.
+- 85-3103 Attracting Excellence to Teaching Program; created; terms, defined.
+- 85-3107 Enhancing Excellence in Teaching Program; created; terms, defined.
+
+## Opened like definitions but left out (terms or scope unclear)
+
+- 68-1735 Creating self-sufficiency contract and meeting work activity requirement; applicant under twenty years of age; activities authorized.: scope not understood
 
 ## Needs manual review
 
-- 2-953 Terms, defined.: gaps in item numbering
-- 2-1605 Farm operator, defined; determination of number.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 2-2303 Terms, defined.: gaps in item numbering
 - 2-3202 Terms, defined.: scope not understood (scope is Chapter 2, article 32; article boundaries are not in the section index)
-- 2-3403 Terms, defined.: scope not understood (act name not found in act table)
-- 2-4302 Definitions, where found.: no definitions recognized
-- 2-4303 Agricultural liming material, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 2-4304 Limestone, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 2-4305 Burnt lime, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 2-4306 Hydrated lime, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 2-4307 Marl, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 2-4308 Industrial byproduct, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 2-4309 Brand, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 2-4310 Fineness, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 2-4311 Ton, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 2-4312 Bulk, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 2-4313 Label, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 2-4314 Calcium carbonate equivalent, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 2-4315 Weight, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 2-4316 Agricultural lime slurry, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 2-4317 Department, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 2-4318 Director, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 2-4318.01 Manufacturer, distributor, retailer; defined.: scope not understood; 1 numbered item(s) not parsed (no recognizable scope phrase)
-- 3-148 Aircraft fuel tax; Aircraft Fuel Tax Fund; created; distribution; terms, defined.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 3-210 Municipality; costs; paid by appropriation of funds or bonds; cost, defined.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 3-301 Terms, defined.: item numbering starts at 2
-- 4-203 Terms, defined.: gaps in item numbering
-- 8-101.03 Terms, defined.: gaps in item numbering
-- 8-356 Capital stock savings and loan association, defined; capital stock; how treated.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 8-909 Terms, defined.: gaps in item numbering
-- 8-1108.03 Federal covered security; filing fee; notice; open-end management company, face-amount certificate company, or unit investment trust; issue indefinite amount of securities; when.: scope not understood; no definitions recognized (act name not found in act table)
-- 8-2702 Terms, defined.: 1 numbered item(s) not parsed; gaps in item numbering
+- 2-4318.01 Manufacturer, distributor, retailer; defined.: 1 numbered item(s) not parsed
 - 8-2742 Adoption of federal law by reference.: 1 numbered item(s) not parsed
 - 8-3003 Terms, defined.: 1 numbered item(s) not parsed
-- 8-3102 Terms, defined.: gaps in item numbering
 - 9-211 Lawful purpose, defined.: 1 numbered item(s) not parsed
 - 9-309 Lawful purpose, defined.: 1 numbered item(s) not parsed
-- 9-312 Lottery by the sale of pickle cards, defined.: no definitions recognized
-- 9-340.02 Pickle card units; dispensing devices; payment; definite profit; how remitted; delivery; credit; limitations.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 9-347 Gross proceeds; definite profit; use; restrictions; allocation of expenses.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 9-347.01 Definite profit; distribution; net profit; use.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 9-348 Segregation of definite profit; manner of payment; records; requirements.: scope not understood; no definitions recognized (no recognizable scope phrase)
 - 9-408 Lawful purpose, defined.: 1 numbered item(s) not parsed
-- 9-411 Lottery, defined.: 1 numbered item(s) not parsed
-- 9-415 Raffle, defined.: 1 numbered item(s) not parsed
 - 9-504 Charitable or community betterment purposes, defined.: 1 numbered item(s) not parsed
-- 9-507 Lottery, defined.: 1 numbered item(s) not parsed
-- 9-509 Raffle, defined.: 1 numbered item(s) not parsed
 - 9-607 Lottery, defined; manner of play; designation.: 2 numbered item(s) not parsed
-- 9-629 Gross proceeds; use; audit and legal expenses, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 9-1103 Terms, defined.: gaps in item numbering
-- 13-405 Definition or legal status of animal; political subdivision; limitation on power.: scope not understood; no definitions recognized (no recognizable scope phrase)
+- 13-1902 Development districts; formation; local government, defined.: 1 numbered item(s) not parsed
 - 13-2038 Definition of certain solid wastes; council; adopt rules and regulations.: no definitions recognized
-- 13-2402 Political subdivision with defined benefit plan; notification required; actuarial experience study; valuation report; filing; report required; when; contents; failure to file; audit; costs.: scope not understood; single term taken from title, scope unknown (act name not found in act table)
-- 13-2603 Terms, defined.: gaps in item numbering
-- 13-3203 Terms, defined.: gaps in item numbering
-- 13-3303 Terms, defined.: gaps in item numbering
-- 14-101 Cities of the metropolitan class, defined; population required; general powers.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 15-101 Cities of the primary class, defined; population required.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 16-101 Cities of the first class, defined; population required.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 16-1021 Terms, defined.: gaps in item numbering
-- 17-101 City of the second class, defined; population; exception.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 17-201 Village, defined; incorporation; restriction on territory; condition; village board of trustees.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 18-1720 Nuisances; definition; prevention; abatement; joint and cooperative action with county.: no definitions recognized
-- 18-1737 Handicapped or disabled persons; offstreet parking facility; onstreet parking; designation; removal of unauthorized vehicle; penalty; state agency, defined.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 18-1803 Revenue bonds; purpose; issuance; terms, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 18-2502 Definitions, where found.: no definitions recognized
-- 18-2502.01 Chief executive officer, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 18-2503 Circulator, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 18-2504 City clerk, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 18-2507 Municipality, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 18-2508 Petition, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 18-2508.01 Place of residence, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 18-2509 Prospective petition, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 18-2510 Qualified electors, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 18-2510.01 Residence, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 18-2511 Signature sheet, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
+- 18-1741.01 Handicapped parking infraction, defined; citation issuance; enforcement on state property.: 2 numbered item(s) not parsed
 - 18-2705 Economic development program, defined.: 2 numbered item(s) not parsed
 - 18-2709 Qualifying business, defined.: 2 numbered item(s) not parsed
-- 21-2,110 Subpart definitions.: scope not understood (no recognizable scope phrase)
-- 21-2,120 Subpart definitions.: scope not understood (no recognizable scope phrase)
-- 21-2,143 Entity conversion authorized; definitions.: scope not understood; 2 numbered item(s) not parsed; item numbers are not strictly increasing (no recognizable scope phrase)
-- 21-2,161 Definitions.: 1 numbered item(s) not parsed
-- 21-170 Terms, defined.: scope not understood (no recognizable scope phrase)
-- 21-214 Act definitions.: 6 numbered item(s) not parsed
-- 21-218.01 Definitions.: scope not understood (no recognizable scope phrase)
-- 21-275 Subpart definitions.: scope not understood (no recognizable scope phrase)
-- 21-527 Definitions.: scope not understood (no recognizable scope phrase)
-- 21-1401 Terms, defined; act, how cited.: scope not understood; 2 numbered item(s) not parsed (act name not found in act table)
-- 21-2202 Terms, defined.: 1 numbered item(s) not parsed
-- 21-2949 Marketing contract, defined; authority.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 23-1118 Employees of certain counties or municipal counties; retirement benefits; establish; approval of voters; contribution rates; funds; investment; employees, defined; reports.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 23-1826 Organ and tissue donations; terms, defined.: 1 numbered item(s) not parsed
-- 23-2301 Terms, defined.: 1 numbered item(s) not parsed; item numbering starts at 2
-- 23-2309 Defined contribution benefit; employee account, defined; interest credited to account.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 23-2309.01 Defined contribution benefit; employee account; investment options; procedures; administration.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 23-2310 Defined contribution benefit; employer account, defined; state investment officer; duties.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 23-2310.05 Defined contribution benefit; employer account; investment options; procedures; administration.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 23-2536 County service; classified and unclassified service, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 23-3201 County assessor; elected; when; duties; county assessor, defined; additional salary for county clerk.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 23-3547 Hospital district; general powers; hospital, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 24-701 Terms, defined.: 1 numbered item(s) not parsed; item numbering starts at 2
-- 24-729 Judges; retired; assignment; when; retired judge, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 25-21,185.12 Civil actions to which contributory negligence is a defense; assumption of risk, defined; affirmative defense.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 25-21,200 Contract; void and unenforceable; definition.: 1 numbered item(s) not parsed
+- 21-214 Act definitions.: 2 numbered item(s) not parsed
+- 23-2301 Terms, defined.: 1 numbered item(s) not parsed
+- 24-701 Terms, defined.: 2 numbered item(s) not parsed
+- 25-21,200 Contract; void and unenforceable; definition.: no definitions recognized
 - 25-21,291 Terms, defined.: 1 numbered item(s) not parsed
 - 25-520.02 Action or proceeding, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 25-908 Motion, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
@@ -141,114 +172,42 @@
 - 25-1062 Injunction, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 25-1062.01 Chief Water Officer, defined; notice to appropriator; how given.: 1 numbered item(s) not parsed
 - 25-1103 Trial, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 25-1122 General and special verdicts; definitions; form of special verdicts generally.: scope not understood; no definitions recognized (no recognizable scope phrase)
 - 25-1138 Exception, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 25-1142 New trial, defined; grounds.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 25-1241 Affidavit, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 25-1242 Deposition, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 25-1243 Oral examination, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 25-1301 Judgment, rendition of judgment, entry of judgment, decree, or final order, defined; records; clerk; duties.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 25-1902 Final order, defined; appeal.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 25-2226 Terms, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 25-2227 Legal notices; week, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 26-201 Terms; defined.: operative date January 1, 2027 is still ahead: the text shown may not be in force yet
 - 27-401 Rule 401. Relevant evidence, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 27-503 Rule 503. Lawyer-client privilege; definitions; general rule of privilege; who may claim privilege; exceptions to the privilege.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 27-504 Rule 504. Physician-patient privilege; professional counselor-client privilege; definitions; general rule of privilege; who may claim privilege; exceptions to the privilege.: scope not understood; no definitions recognized (no recognizable scope phrase)
+- 27-503 Rule 503. Lawyer-client privilege; definitions; general rule of privilege; who may claim privilege; exceptions to the privilege.: no definitions recognized
+- 27-504 Rule 504. Physician-patient privilege; professional counselor-client privilege; definitions; general rule of privilege; who may claim privilege; exceptions to the privilege.: no definitions recognized
 - 27-505 Rule 505. Husband-wife privilege; general rule of privilege; definitions; waiver; criminal cases; exceptions to the privilege.: no definitions recognized
-- 27-506 Rule 506. Communications to clergyman; definitions; general rule of privilege; who may claim privilege.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 27-801 Rule 801. Definitions; statement, declarant, hearsay; statements which are not hearsay.: scope not understood; no definitions recognized (no recognizable scope phrase)
+- 27-506 Rule 506. Communications to clergyman; definitions; general rule of privilege; who may claim privilege.: no definitions recognized
 - 27-804 Rule 804. Hearsay exceptions; enumerated; declarant unavailable; unavailability, defined.: scope not understood; 1 numbered item(s) not parsed (no recognizable scope phrase)
-- 27-1001 Rule 1001. Definitions; writings and recordings, photographs, original, and duplicate.: scope not understood; no definitions recognized (scope is 'this article'; article boundaries are not in the section index)
-- 28-3,103 Terms, defined.: 1 numbered item(s) not parsed
-- 28-107 Felony or misdemeanor, defined outside of code; how treated.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 28-202 Conspiracy, defined; penalty.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 28-204 Accessory to felony, defined; penalties.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 28-301 Compounding a felony, defined; penalty.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 28-307 Assisting suicide, defined; penalty.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 28-311.06 Hazing, defined; penalty.: 2 numbered item(s) not parsed
-- 28-326 Terms, defined.: gaps in item numbering
+- 28-311.06 Hazing, defined; penalty.: 1 numbered item(s) not parsed
 - 28-358.01 Isolation, defined.: operative date January 1, 2027 is still ahead: the text shown may not be in force yet
-- 28-401 Terms, defined.: 1 numbered item(s) not parsed; gaps in item numbering
 - 28-501 Building, defined.: scope not understood; single term taken from title, scope unknown (scope is 'this article'; article boundaries are not in the section index)
-- 28-614 Tampering with publicly exhibited contest; penalty; contest, participant, official, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 28-625 Criminal sale of a blank financial transaction device; penalties; blank financial transaction device, defined.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 28-709 Contributing to the delinquency of a child; penalty; definitions.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 28-908 Interfering with a fireman on official duty; penalty; fireman, defined.: scope not understood; 2 numbered item(s) not parsed (no recognizable scope phrase)
-- 28-911 Abuse of public records; penalty; public record, defined.: scope not understood; 2 numbered item(s) not parsed (no recognizable scope phrase)
-- 28-912 Escape; official detention, defined; knowingly permitting an escape; penalty; defense to prosecution.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 28-922 Tampering with physical evidence; penalty; physical evidence, defined.: scope not understood; 2 numbered item(s) not parsed (no recognizable scope phrase)
 - 28-928 Mutilating a flag; penalty; flag, defined.: 2 numbered item(s) not parsed
-- 28-929.01 Assault on an emergency care provider or a health care professional; terms, defined.: 2 numbered item(s) not parsed
 - 28-1101 Terms, defined.: scope not understood; 2 numbered item(s) not parsed (scope is 'this article'; article boundaries are not in the section index)
-- 28-1201 Terms, defined; applicability.: 1 numbered item(s) not parsed; gaps in item numbering
-- 28-1213 Explosives, destructive devices, other terms; defined.: gaps in item numbering
-- 28-1241 Fireworks; definitions.: 2 numbered item(s) not parsed; gaps in item numbering
+- 28-1201 Terms, defined; applicability.: 1 numbered item(s) not parsed
+- 28-1241 Fireworks; definitions.: 2 numbered item(s) not parsed
 - 28-1312 Interfering with the police radio system; police radio set, defined; penalty; exceptions; equipment used in violation of sections; disposition.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 28-1318 Mass picketing, defined; penalty; display of sign required.: scope not understood; 2 numbered item(s) not parsed (no recognizable scope phrase)
-- 28-1329 Receptacle, other term, defined.: 1 numbered item(s) not parsed
-- 28-1418.01 Terms, defined.: gaps in item numbering
-- 28-1802 Terms, defined.: gaps in item numbering
-- 28-1903 Terms, defined.: gaps in item numbering
+- 28-1318 Mass picketing, defined; penalty; display of sign required.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 29-103 Magistrate, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 29-104 Prosecuting attorney, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 29-109 Terms not defined, how construed; titles, treatment.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 29-729 Terms, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 29-760 Appropriate court, defined.: scope not understood; single term taken from title, scope unknown (act name not found in act table)
-- 29-813 Search warrant; issuance; limitation; terms, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 29-830 Inspection warrant, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 29-2221 Habitual criminal, defined; procedure for determination; hearing; penalties; effect of pardon.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 29-2266 Probation; terms, defined.: gaps in item numbering
-- 29-3508 Criminal history record information system or system, defined.: no definitions recognized
-- 29-4309 Terms, defined.: item numbering starts at 2
 - 29-4801 Terms, defined.: 1 numbered item(s) not parsed
-- 30-201 Act, how cited; terms, defined.: 1 numbered item(s) not parsed
-- 30-603 Terms, defined.: gaps in item numbering
-- 30-701 Terms, defined.: 2 numbered item(s) not parsed
-- 30-2209 General definitions.: 9 numbered item(s) not parsed
-- 30-2349 Construction of generic terms to accord with relationships as defined for intestate succession.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 30-2501 Definitions.: scope not understood (no recognizable scope phrase)
-- 30-2601 Definitions and use of terms.: 5 numbered item(s) not parsed
-- 30-2716 Definitions.: scope not understood; 1 numbered item(s) not parsed (no recognizable scope phrase)
-- 30-2734 Definitions.: scope not understood; 1 numbered item(s) not parsed (no recognizable scope phrase)
-- 30-2902 Terms, defined; Revisor of Statutes; duties.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 30-3213 Real estate investment trust, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 30-3402 Terms, defined.: 1 numbered item(s) not parsed
+- 30-2209 General definitions.: 1 numbered item(s) not parsed
+- 30-2501 Definitions.: scope not understood (scope is 'this article'; article boundaries are not in the section index)
+- 30-2601 Definitions and use of terms.: 3 numbered item(s) not parsed
+- 30-2734 Definitions.: 1 numbered item(s) not parsed
 - 30-3907 Definitions; significant connection factors.: no definitions recognized
-- 30-4103 Terms, defined.: 2 numbered item(s) not parsed
-- 30-4404 Terms, defined.: gaps in item numbering
 - 31-202 Watercourse, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 31-228 Concurrent jurisdiction; watercourse, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 31-727 Sanitary and improvement district; organized by proceedings in district court; purposes; powers; articles of association; contents; filing; real estate; conditions; terms, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 31-1002 Definitions, where found.: no definitions recognized
-- 31-1003 Department, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 31-1005 Base flood, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 31-1006 Drainway, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 31-1007 Flood, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 31-1008 Floodway, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 31-1009 Flood fringe, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 31-1010 Flood plain, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 31-1011 Flood plain management, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 31-1012 Flood plain management regulations, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 31-1013 Local government, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 31-1014 National flood insurance program, defined.: scope not understood; single term taken from title, scope unknown (act name not found in act table)
-- 31-1015 Obstruction, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 31-1016 Watercourse, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 32-118 Signature, defined; person unable to write; assistance.: 2 numbered item(s) not parsed
 - 34-115 Lawful fences, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 35-1303 Terms, defined.: 1 numbered item(s) not parsed
-- 37-802 Terms, defined.: item numbering starts at 2
-- 37-1202 Definitions, where found.: 'definitions found in' pointer: scope not resolved (act not found in act table)
-- 37-1203 Vessel, defined.: scope not understood; single term taken from title, scope unknown
-- 37-1204 Motorboat, defined.: scope not understood; single term taken from title, scope unknown
-- 37-1204.01 Personal watercraft, defined.: scope not understood; single term taken from title, scope unknown
-- 37-1204.02 Amphibious vehicle, defined.: scope not understood; single term taken from title, scope unknown
-- 37-1205 Owner, defined.: scope not understood; single term taken from title, scope unknown
-- 37-1206 Waters of this state, defined.: scope not understood; single term taken from title, scope unknown
-- 37-1207 Person, defined.: scope not understood; single term taken from title, scope unknown
-- 37-1208 Operate, defined.: scope not understood; single term taken from title, scope unknown
-- 37-1209 Commission, defined.: scope not understood; single term taken from title, scope unknown
-- 37-1210 Length, defined.: scope not understood; single term taken from title, scope unknown
 - 37-1254.11 Boating under influence of alcoholic liquor or drug; violation; sentencing; terms, defined; prior convictions; use; prosecutor; present evidence; convicted person; rights.: no definitions recognized
 - 37-1299 Abandoned motorboat, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 38-404 Athletic trainer, defined.: operative date January 1, 2027 is still ahead: the text shown may not be in force yet
@@ -256,52 +215,21 @@
 - 38-805 Practice of chiropractic, defined.: 1 numbered item(s) not parsed
 - 38-906 Clinical nurse specialist practice, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 38-1115 Dentistry practice, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 38-1204.01 Advanced emergency medical technician practice of emergency medical care, defined.: no definitions recognized
-- 38-1206.01 Emergency medical responder practice of emergency medical care, defined.: no definitions recognized
-- 38-1206.02 Community paramedic practice of emergency medical care, defined.: no definitions recognized
-- 38-1206.03 Critical care paramedic practice of emergency medical care, defined.: no definitions recognized
-- 38-1207.01 Emergency medical technician practice of emergency medical care, defined.: no definitions recognized
-- 38-1207.02 Emergency medical technician-intermediate practice of emergency medical care, defined.: no definitions recognized
 - 38-1409 Embalming, defined.: 2 numbered item(s) not parsed
-- 38-1807.01 General supervision for the purpose of post-degree clinical practice experience, defined.: no definitions recognized
 - 38-1810.03 Qualified supervisor, defined; qualifications; licensure; required, when.: 2 numbered item(s) not parsed
 - 38-2002 Definitions, where found.: operative date August 1, 2027 is still ahead: the text shown may not be in force yet
-- 38-2005 Accredited school or college of osteopathic medicine, defined.: no definitions recognized
 - 38-2065 Internationally trained physician; terms, defined.: operative date August 1, 2027 is still ahead: the text shown may not be in force yet
-- 38-2104.02 Art therapy, defined.: 2 numbered item(s) not parsed
+- 38-2104.02 Art therapy, defined.: 1 numbered item(s) not parsed
 - 38-2115 Mental health practice, defined; limitation on practice.: 1 numbered item(s) not parsed
-- 38-2119 Social work practice or the practice of social work, defined.: 2 numbered item(s) not parsed
+- 38-2119 Social work practice or the practice of social work, defined.: 1 numbered item(s) not parsed
 - 38-2211 Practice of nursing by a licensed practical nurse, defined.: 1 numbered item(s) not parsed
-- 38-2410 Degree or advanced degree in health care, defined.: no definitions recognized
-- 38-2414 Nursing home or home for the aged or infirm, defined.: no definitions recognized
-- 38-2416 Previous work experience in health care administration, defined.: no definitions recognized
-- 38-2841 Prescription drug or device or legend drug or device, defined.: no definitions recognized
 - 38-2847 Verification, defined.: 1 numbered item(s) not parsed
 - 38-3108 Practice of psychology, defined.: 1 numbered item(s) not parsed
 - 38-4408 Practice of applied behavior analysis, defined.: 2 numbered item(s) not parsed
-- 39-892 Interstate bridges; terms, defined.: scope not understood; 3 numbered item(s) not parsed (act name not found in act table)
-- 39-1302 Terms, defined.: 1 numbered item(s) not parsed
-- 39-1339 State highway system; connecting links, defined; duty of department.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 39-1638 Rural road improvement district; terms, defined.: 1 numbered item(s) not parsed
-- 39-1702 County road purposes, defined; property acquisition; gift; purchase; exchange; eminent domain; authority of county board; annexation by city or village; effect.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 39-1713 Isolated land; access; affidavit; petition; hearing before county board; time; terms, defined.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 39-2208 Interim receipts; exchangeable for definitive bonds; mutilated, destroyed, stolen, or lost; replacement; security.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 39-2903 Terms, defined.: gaps in item numbering
 - 42-748.01 Definitions.: 1 numbered item(s) not parsed
-- 43-245 Terms, defined.: 1 numbered item(s) not parsed
 - 43-504 Terms, defined; pregnancy; effect.: scope not understood; 1 numbered item(s) not parsed (no recognizable scope phrase)
-- 43-512 Application for assistance; procedure; maximum monthly assistance; payment; transitional benefits; terms, defined.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 43-1248 Enforcement provisions; terms, defined.: scope not understood (no recognizable scope phrase)
-- 43-1301 Terms, defined.: 2 numbered item(s) not parsed
 - 43-1503 Terms, defined.: 1 numbered item(s) not parsed
-- 43-2505 Terms, defined.: 1 numbered item(s) not parsed
-- 43-3329 Terms, defined.: 1 numbered item(s) not parsed
 - 43-3502 Definitions.: no definitions recognized
-- 43-3702 Definitions, where found.: no definitions recognized
-- 43-3703 Child, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 43-4412 Child welfare system; terms, defined.: 1 numbered item(s) not parsed
-- 43-4613 Close and substantial relationship, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 43-4703 Terms, defined.: 2 numbered item(s) not parsed
 - 44-32,100 Evidence of coverage, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 44-32,101 Extension of benefits, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 44-32,102 Grievance, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
@@ -317,270 +245,129 @@
 - 44-32,112 Replacement coverage, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 44-32,113 Subscriber, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 44-32,114 Uncovered expenditures, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 44-103 Terms, defined.: 7 numbered item(s) not parsed; gaps in item numbering
-- 44-407.07 Law; operative date, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
+- 44-103 Terms, defined.: 6 numbered item(s) not parsed
 - 44-755 Industrial sickness and accident insurance, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 44-759 Sickness and accident insurance on a franchise plan, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 44-760 Group sickness and accident insurance, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 44-762 Blanket sickness and accident insurance, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 44-903 Terms, defined.: gaps in item numbering
-- 44-1102 Terms, defined.: gaps in item numbering
-- 44-2121 Terms, defined.: 2 numbered item(s) not parsed
-- 44-2403 Terms, defined.: gaps in item numbering
-- 44-2702 Terms, defined.: 1 numbered item(s) not parsed; gaps in item numbering
-- 44-2803 Health care provider, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 44-2805 Patient, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 44-2807 Director, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 44-2808 Representative, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 44-2809 Tort, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 44-2810 Malpractice or professional negligence, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 44-2811 Health care, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 44-2812 Risk manager, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 44-2813 Occurrence, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 44-2814 Insurer, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 44-2815 Authority, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 44-2816 Informed consent, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 44-2817 Nonrefundable payments, benefits, or damages, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
+- 44-1538 Terms, defined.: 1 numbered item(s) not parsed
+- 44-2121 Terms, defined.: 1 numbered item(s) not parsed
 - 44-3294 Basic health care services, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 44-3295 Carrier, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 44-3296 Copayment, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 44-3297 Deductible, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 44-3298 Director, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 44-3299 Enrollee, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 44-3521 Terms, defined.: gaps in item numbering
-- 44-4105 Participant or participant in an insurance arrangement, defined.: no definitions recognized
-- 44-4603 Terms, defined.: gaps in item numbering
 - 44-4803 Terms, defined.: 1 numbered item(s) not parsed
-- 44-5103 Terms, defined.: 1 numbered item(s) not parsed
-- 44-5502 Terms, defined.: gaps in item numbering
 - 44-6503 Pet insurer; definitions; limitations or exclusions; use.: no definitions recognized
-- 44-6504 Terms, defined.: gaps in item numbering
-- 44-8303 Terms, defined.: 1 numbered item(s) not parsed; gaps in item numbering
-- 44-8502 Terms, defined.: gaps in item numbering
-- 44-9303 Terms, defined.: gaps in item numbering
-- 45-1,112 Terms, defined.: item numbering starts at 2
-- 45-190 Terms, defined.: gaps in item numbering
-- 45-335 Terms, defined.: gaps in item numbering
-- 45-702 Terms, defined.: gaps in item numbering
-- 45-802 Terms, defined.: 1 numbered item(s) not parsed
 - 46-2,108 Appropriation of water for instream flows; terms, defined.: no definitions recognized
-- 46-2,118 Instream appropriation; limited to defined stream segment.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 46-2,120 District or company; notice to landowner; when required; terms, defined.: no definitions recognized
-- 46-245 Irrigation canal, defined; laws applicable.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 46-514 Chief Water Officer, defined.: scope not understood; single term taken from title, scope unknown (act name not found in act table)
-- 46-585 Fiscal year, defined; audit; Auditor of Public Accounts; form; prescribe; filing; time.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 46-601.01 Terms, defined.: scope not understood (scope is Chapter 46, article 6; article boundaries are not in the section index)
 - 46-635 Ground water, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 46-706 Terms, defined.: 2 numbered item(s) not parsed
-- 46-1001 Terms, defined.: 1 numbered item(s) not parsed
 - 46-1207.01 Illegal water well, defined; landowner; petition for reclassification; when.: 1 numbered item(s) not parsed
 - 47-117 Jail, defined.: scope not understood; single term taken from title, scope unknown (scope is Chapter 47, article 1; article boundaries are not in the section index)
 - 47-207 Jail, defined.: scope not understood; single term taken from title, scope unknown (scope is Chapter 47, article 2; article boundaries are not in the section index)
-- 48-124 Dependents; terms, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 48-144.01 Injuries; reports; time within which to file; notification; confidentiality; exceptions; terms, defined.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 48-151 Terms, defined.: 4 numbered item(s) not parsed
+- 48-151 Terms, defined.: 3 numbered item(s) not parsed
 - 48-218 Labor organization, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 48-232 Anabolic steroids; terms, defined.: 3 numbered item(s) not parsed
 - 48-628.13 Good cause for voluntarily leaving employment, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 48-628.15 Extended benefits; eligibility; seek or accept suitable work; suitable work, defined.: scope not understood; no definitions recognized (no recognizable scope phrase)
 - 48-648.02 Wages, defined.: 1 numbered item(s) not parsed
-- 48-1102 Terms, defined.: 4 numbered item(s) not parsed; gaps in item numbering
-- 48-1107.02 Qualified individual with a disability; individual who is pregnant, who has given birth, or who has a related medical condition; discrimination, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 48-2702 Terms, defined.: gaps in item numbering
-- 48-3202 Terms, defined.: gaps in item numbering
+- 48-1102 Terms, defined.: 2 numbered item(s) not parsed
+- 48-1107.02 Qualified individual with a disability; individual who is pregnant, who has given birth, or who has a related medical condition; discrimination, defined.: scope not understood; 1 numbered item(s) not parsed (no recognizable scope phrase)
 - 48-3602 Terms, defined.: 1 numbered item(s) not parsed
-- 48-3802 Terms, defined.: gaps in item numbering
-- 48-4102 Terms, defined.: gaps in item numbering; operative date July 1, 2027 is still ahead: the text shown may not be in force yet
-- 49-1405 Ballot question, defined.: 1 numbered item(s) not parsed
-- 49-1408 Business with which the individual is associated or business association, defined.: no definitions recognized
+- 48-4102 Terms, defined.: operative date July 1, 2027 is still ahead: the text shown may not be in force yet
 - 49-1413 Committee, defined.: 2 numbered item(s) not parsed
 - 49-1497 Financial institution, defined; irrevocable trust; how treated.: 1 numbered item(s) not parsed
-- 50-105 Contempt, defined; punishment.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 52-118.02 Public building construction; bond; action; limitation; person to bring suit; rental equipment, defined.: no definitions recognized
 - 52-129 Protected party, residential real estate, defined.: scope not understood (no recognizable scope phrase)
-- 52-130 Real estate improvement contract, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
+- 52-130 Real estate improvement contract, defined.: scope not understood; 1 numbered item(s) not parsed (no recognizable scope phrase)
 - 52-402 Physician, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 52-1303 Buyer in the ordinary course of business, defined.: no definitions recognized
 - 52-1319 Receipt of written notice, defined.: scope not understood; single term taken from title, scope unknown (act name not found in act table)
 - 53-103.02 Alcoholic liquor, defined.: 1 numbered item(s) not parsed
 - 53-103.09 Club, defined.: 1 numbered item(s) not parsed
 - 53-103.51 Primary source of supply in the United States, defined.: 1 numbered item(s) not parsed
-- 53-403 Terms, defined.: 2 numbered item(s) not parsed
-- 54-301 Herd laws; stock grower, cattle drover, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 54-617 Dangerous dogs; terms, defined.: gaps in item numbering
-- 54-626 Terms, defined.: 1 numbered item(s) not parsed
 - 54-853 Misbranded commercial feed, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 54-854 Adulterated commercial feed, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 54-1802 Terms, defined.: 1 numbered item(s) not parsed
 - 54-1902 Terms, defined.: 4 numbered item(s) not parsed
-- 55-104 Military code; definitions.: scope not understood; 2 numbered item(s) not parsed (scope is Chapter 55, article 1; article boundaries are not in the section index)
-- 55-105 Militia; classes, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 55-153 National Guard; continuous service, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
+- 54-2801 Legislative findings; act, how cited.: 1 numbered item(s) not parsed
 - 55-417 Court-martial, defined; jurisdiction.: 2 numbered item(s) not parsed
 - 55-448 Principal, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 55-450 Accessory after the fact, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 57-701 Terms, defined.: scope not understood (scope is Chapter 57, article 7; article boundaries are not in the section index)
-- 57-903 Oil and gas; terms, defined.: item numbering starts at 2
 - 57-1603 Terms, defined.: 1 numbered item(s) not parsed
+- 58-503 Terms, defined.: 1 numbered item(s) not parsed
 - 58-611 Definitions.: scope not understood (act name not found in act table)
-- 59-1502 Terms, defined.: 2 numbered item(s) not parsed
-- 60-4,131 Sections; applicability to operation of commercial motor vehicles; terms, defined.: scope not understood; no definitions recognized (no recognizable scope phrase)
 - 60-6,197.02 Driving under influence of alcoholic liquor or drugs; implied consent to submit to chemical test; terms, defined; prior convictions; use; sentencing provisions; when applicable.: no definitions recognized
 - 60-6,212 Careless driving, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 60-6,213 Reckless driving, defined; double the maximum lawful speed limit; prima facie evidence.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 60-6,214 Willful reckless driving, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 60-6,257 Windshield and windows; tinting; sunscreening; prohibited acts; terms, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 60-171 Salvage branded certificate of title; terms, defined.: 1 numbered item(s) not parsed
 - 60-308 Apportionable vehicle, defined.: 1 numbered item(s) not parsed
-- 60-501 Terms, defined.: 1 numbered item(s) not parsed; gaps in item numbering
-- 60-1445 Terms, defined.: gaps in item numbering
-- 64-205 Acknowledgment, defined.: scope not understood; 1 numbered item(s) not parsed (no recognizable scope phrase)
-- 66-527 Unlawful transportation; search and seizure; arrest; administrative penalty; terms, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 66-1416 Sections; purpose; terms, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
+- 60-501 Terms, defined.: 1 numbered item(s) not parsed
+- 60-640 Motor-driven cycle, defined.: 1 numbered item(s) not parsed
+- 64-205 Acknowledgment, defined.: scope not understood (no recognizable scope phrase)
 - 66-1509 Owner, defined.: 1 numbered item(s) not parsed
 - 66-1802 Terms, defined.: 1 numbered item(s) not parsed
-- 66-2210 Terms, defined.: gaps in item numbering
-- 67-426 Continuation of partnership beyond definite term or particular undertaking.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 68-115 Legal settlement, defined; exclusions; minors; termination.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 68-935 Terms, defined.: gaps in item numbering
-- 68-952 Terms, defined.: 1 numbered item(s) not parsed
-- 68-1114 Terms, defined.: 2 numbered item(s) not parsed
-- 68-1802 Terms, defined.: 1 numbered item(s) not parsed
-- 69-201 Pawnbroker, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 69-206 Pawned or secondhand goods; restrictions on disposition; jewelry defined.: no definitions recognized
-- 69-1001 Terms, defined.: scope not understood (no recognizable scope phrase)
-- 70-407 Terms, defined.: scope not understood; 1 numbered item(s) not parsed (no recognizable scope phrase)
+- 70-407 Terms, defined.: 1 numbered item(s) not parsed
 - 70-601 Terms, defined.: scope not understood (scope is Chapter 70, article 6; article boundaries are not in the section index)
 - 70-604.02 Operating area, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 70-625.02 Electric transmission facilities and interconnections, defined; policy of state.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 70-628.01 Joint exercise of powers by districts; agreement; terms and conditions; agent; powers and duties; prudent utility practice, defined; liabilities; sale, lease, merger, or consolidation; procedure.: scope not understood; 2 numbered item(s) not parsed (no recognizable scope phrase)
 - 70-802 Terms, defined.: scope not understood (scope is Chapter 70, article 8; article boundaries are not in the section index)
-- 71-17,102 Terms, defined.: 1 numbered item(s) not parsed
-- 71-24,104 Terms, defined.: item numbering starts at 3
-- 71-24,107 Terms, defined.: item numbering starts at 2
 - 71-202 Barbering, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 71-407 Care, defined.: 1 numbered item(s) not parsed
-- 71-408 Center or group home for the developmentally disabled, defined.: no definitions recognized
 - 71-416 Health clinic, defined.: 1 numbered item(s) not parsed
-- 71-421 Intermediate care facility for persons with developmental disabilities, defined.: no definitions recognized
 - 71-617.02 Delayed birth registration; application; fee; certificate registered; documentary evidence, defined.: no definitions recognized
-- 71-804 Terms, defined.: 1 numbered item(s) not parsed
-- 71-1104 Definitions, where found.: no definitions recognized
-- 71-1106 Department, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 71-1107 Developmental disability, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 71-1108 Independent mental health professional, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 71-1108.01 Intellectual disability, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 71-1109 Least restrictive alternative, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 71-1111 Petitioner, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 71-1112 Risk analysis, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 71-1115 Threat of harm to others, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 71-1116 Treatment, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 71-1203 Terms, defined.: 1 numbered item(s) not parsed; gaps in item numbering
+- 71-1203 Terms, defined.: 1 numbered item(s) not parsed
 - 71-1562 Modular housing unit; local codes or standards; compliance not required; exception; site development, defined.: no definitions recognized
-- 71-1901 Terms, defined.: 2 numbered item(s) not parsed
-- 71-2079 Terms, defined.: 1 numbered item(s) not parsed
-- 71-2423 Terms, defined.: 5 numbered item(s) not parsed
-- 71-2437 Terms, defined.: 1 numbered item(s) not parsed
-- 71-2445 Terms, defined.: 2 numbered item(s) not parsed; operative date May 1, 2027 is still ahead: the text shown may not be in force yet
+- 71-2445 Terms, defined.: operative date May 1, 2027 is still ahead: the text shown may not be in force yet
 - 71-2461.01 Central fill, defined; central fill pharmacy; delivery authorized.: 1 numbered item(s) not parsed
-- 71-2476 Prescription drug or device or legend drug or device, defined.: no definitions recognized
-- 71-2497 Terms, defined.: 3 numbered item(s) not parsed
 - 71-3438 Suicide mortality review team; Department of Veterans' Affairs; terms, defined.: no definitions recognized
-- 71-3702 Terms, defined.: 1 numbered item(s) not parsed
 - 71-4001 Transactions, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 71-4901 Chronic renal diseases; Department of Health and Human Services program; establish; definitions.: no definitions recognized
-- 71-5301 Terms, defined.: gaps in item numbering
-- 71-5316 Terms, defined.: 1 numbered item(s) not parsed
-- 71-5903 Terms, defined.: gaps in item numbering
-- 71-6103 Terms, defined.: gaps in item numbering
-- 71-6501 Terms, defined.: 1 numbered item(s) not parsed
-- 71-6721 Terms, defined.: 3 numbered item(s) not parsed
-- 71-6914 Terms, defined.: item numbering starts at 2
-- 71-7115 Terms, defined.: gaps in item numbering
-- 71-7303 Terms, defined.: gaps in item numbering
-- 71-7444 Wholesale drug distribution, defined.: 1 numbered item(s) not parsed
+- 71-5718.02 Electronic smoking device retail outlet, defined; persons allowed to enter; employees; age restrictions.: 1 numbered item(s) not parsed
+- 71-6721 Terms, defined.: 1 numbered item(s) not parsed
 - 71-7910 Peer review committee, defined; policies and procedures.: 1 numbered item(s) not parsed
-- 71-8230 Specialty level burn or pediatric trauma center, defined.: no definitions recognized
-- 71-8503 Terms, defined.: gaps in item numbering
-- 72-271 Production of wind or solar energy; agreements; terms, defined.: 1 numbered item(s) not parsed
-- 73-1003 Terms, defined.: 1 numbered item(s) not parsed
-- 75-101 Public Service Commission; members; qualifications; terms, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 75-302 Terms, defined.: 1 numbered item(s) not parsed
-- 75-362 Federal regulations; terms, defined.: gaps in item numbering
-- 75-365 Federal motor carrier regulations; definitions; applicability; report; requirements; adoption by reference; when effective.: scope not understood; 2 numbered item(s) not parsed (no recognizable scope phrase)
-- 75-902 Terms, defined.: gaps in item numbering
+- 71-8509 Telehealth services for children's behavioral health; rules and regulations; terms, defined.: 1 numbered item(s) not parsed
 - 76-111 Definite failure of issue, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 76-2207.29 Fifteen-hour National Uniform Standards of Professional Appraisal Practice Course, defined.: no definitions recognized
-- 76-2310 Gas or hazardous liquid underground pipeline facility, defined.: no definitions recognized
-- 76-2802 Terms, defined.: gaps in item numbering
-- 76-3103 Definitions, where found.: no definitions recognized
-- 76-3104 Environmental covenant, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 76-3105 Payee, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 76-3106 Private transfer fee, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 76-3107 Private transfer fee obligation, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 76-3108 Transfer, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 76-3202 Terms, defined.: 1 numbered item(s) not parsed
+- 76-2502 Nebraska Plane Coordinate System, defined.: 1 numbered item(s) not parsed
+- 77-27,187.01 Terms, defined.: 1 numbered item(s) not parsed
 - 77-27,189 Qualified business, defined.: scope not understood (no recognizable scope phrase)
 - 77-118 Nebraska adjusted basis, defined; trade in of property; how treated.: 1 numbered item(s) not parsed
 - 77-120 Net book value of property for taxation, defined.: no definitions recognized
 - 77-132 Parcel, defined.: 2 numbered item(s) not parsed
 - 77-907 Terms, defined.: scope not understood; 1 numbered item(s) not parsed (scope is Chapter 77, article 9; article boundaries are not in the section index)
-- 77-1102 Definitions, where found.: no definitions recognized
-- 77-1103 Applicable percentage, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 77-1104 Credit allowance date, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 77-1105 Letter ruling, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 77-1106 Long-term debt security, defined.: scope not understood; single term taken from title, scope unknown (act name not found in act table)
-- 77-1107 Purchase price, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 77-1108 Qualified active low-income community business, defined.: scope not understood; single term taken from title, scope unknown (act name not found in act table)
-- 77-1109 Qualified community development entity, defined.: scope not understood; single term taken from title, scope unknown (act name not found in act table)
-- 77-1110 Qualified equity investment, defined.: scope not understood (no recognizable scope phrase)
-- 77-1111 Qualified low-income community investment, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 77-1112.02 2021 federal notice, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 77-1244 Taxation of air carriers; definitions.: 1 numbered item(s) not parsed
-- 77-1359 Agricultural and horticultural land; legislative findings; terms, defined.: scope not understood; item numbering starts at 3 (no recognizable scope phrase)
-- 77-1416 Terms, defined.: gaps in item numbering
-- 77-1774 Collection of taxes; reciprocity with other states; taxes, defined.: scope not understood; 2 numbered item(s) not parsed (no recognizable scope phrase)
 - 77-2014 Inheritance tax; payment by personal representative or trustee; where paid; receipt for tax; proper county, defined; tax apportioned among counties.: no definitions recognized
 - 77-2109 Tax; persons interested in the estate or transfer, defined.: no definitions recognized
 - 77-2701.13 Engaged in business in this state, defined.: 2 numbered item(s) not parsed
 - 77-2701.16 Gross receipts, defined.: 2 numbered item(s) not parsed
-- 77-2701.17 In this state or within the state, defined.: no definitions recognized
 - 77-2701.18 Lease or rental, defined.: 2 numbered item(s) not parsed
 - 77-2701.19 Maintenance agreement, defined.: 1 numbered item(s) not parsed
 - 77-2701.32 Retailer, defined.: 2 numbered item(s) not parsed
-- 77-2701.35 Sales price, defined.: 1 numbered item(s) not parsed
 - 77-2701.48 Bundled transaction, defined.: 1 numbered item(s) not parsed
 - 77-2701.55 Admission, defined.: 1 numbered item(s) not parsed
-- 77-2715.08 Capital gains; terms, defined.: gaps in item numbering
 - 77-2734.04 Income tax; terms, defined.: 1 numbered item(s) not parsed
-- 77-3001 Terms, defined.: 1 numbered item(s) not parsed; gaps in item numbering
+- 77-3001 Terms, defined.: 1 numbered item(s) not parsed
 - 77-3115 Terms, defined.: scope not understood (act name not found in act table)
-- 77-3123 Terms, defined.: gaps in item numbering
-- 77-3135 Terms, defined.: gaps in item numbering
-- 77-3164 Terms, defined.: gaps in item numbering
 - 77-3446 Base limitation, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 77-3526 Paraplegic, multiple amputee; terms, defined.: 1 numbered item(s) not parsed
 - 77-3902 Terms, defined.: 1 numbered item(s) not parsed
 - 77-4002 Definitions; where found.: operative date January 1, 2027 is still ahead: the text shown may not be in force yet
 - 77-4003.03 Covered tobacco product, defined; pipe tobacco, defined.: operative date January 1, 2027 is still ahead: the text shown may not be in force yet
 - 77-4004 First owner, defined.: operative date January 1, 2027 is still ahead: the text shown may not be in force yet
 - 77-4004.02 Remote retail sale of covered tobacco products, defined.: no definitions recognized; operative date January 1, 2027 is still ahead: the text shown may not be in force yet
-- 77-4301 Terms, defined.: 2 numbered item(s) not parsed
-- 77-4403 Terms, defined.: gaps in item numbering
+- 77-4103 Terms, defined.: 1 numbered item(s) not parsed
 - 77-4904 Additional definitions.: no definitions recognized
-- 77-5403 Terms, defined.: 1 numbered item(s) not parsed; gaps in item numbering
+- 77-5403 Terms, defined.: 1 numbered item(s) not parsed
 - 77-5504 Additional definitions.: no definitions recognized
 - 77-5704 Applicability of other definitions.: no definitions recognized (scope is Chapter 77, article 27; article boundaries are not in the section index)
 - 77-5714 Number of new employees, defined.: 2 numbered item(s) not parsed
 - 77-5715 Qualified business, defined.: 2 numbered item(s) not parsed
 - 77-6504 Additional definitions.: no definitions recognized
-- 77-6510 Nebraska statewide average hourly wage for any year, defined.: no definitions recognized
 - 77-6526 Definitions, where found.: operative date July 1, 2027 is still ahead: the text shown may not be in force yet
 - 77-6527 Additional definitions.: no definitions recognized; operative date July 1, 2027 is still ahead: the text shown may not be in force yet
 - 77-6528 Base year, defined.: operative date July 1, 2027 is still ahead: the text shown may not be in force yet
 - 77-6529 Defense contractor, defined.: operative date July 1, 2027 is still ahead: the text shown may not be in force yet
 - 77-6530 Full-time employee, defined.: operative date July 1, 2027 is still ahead: the text shown may not be in force yet
-- 77-6531 Nebraska statewide average hourly wage for any year, defined.: no definitions recognized; operative date July 1, 2027 is still ahead: the text shown may not be in force yet
+- 77-6531 Nebraska statewide average hourly wage for any year, defined.: operative date July 1, 2027 is still ahead: the text shown may not be in force yet
 - 77-6532 Performance period, defined.: operative date July 1, 2027 is still ahead: the text shown may not be in force yet
 - 77-6533 Qualified employee, defined.: operative date July 1, 2027 is still ahead: the text shown may not be in force yet
 - 77-6534 Qualified employer, defined.: operative date July 1, 2027 is still ahead: the text shown may not be in force yet
@@ -589,127 +376,30 @@
 - 77-6537 Year, defined.: operative date July 1, 2027 is still ahead: the text shown may not be in force yet
 - 77-6547 Additional definitions.: no definitions recognized
 - 77-6804 Additional definitions.: no definitions recognized (scope is Chapter 77, article 27; article boundaries are not in the section index)
-- 77-6814 Nebraska statewide average hourly wage for any year, defined.: no definitions recognized
 - 77-6815 Number of new employees, defined.: 2 numbered item(s) not parsed
-- 77-6818 Qualified location, defined.: 2 numbered item(s) not parsed; gaps in item numbering
+- 77-6818 Qualified location, defined.: 2 numbered item(s) not parsed
 - 77-6903 Additional definitions.: no definitions recognized
-- 77-6909 Nebraska statewide average hourly wage for any year, defined.: no definitions recognized
-- 79-2,154 Terms, defined.: 1 numbered item(s) not parsed
-- 79-4,118 Terms, defined.: 1 numbered item(s) not parsed
-- 79-715 Eye protective devices; required; when; term, defined; commissioner; duties.: scope not understood; 2 numbered item(s) not parsed (no recognizable scope phrase)
-- 79-777 Career academy; establishment and operation; duties; funding; department; define standards and criteria.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 79-878 Student teacher or intern; terms, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 79-902 Terms, defined.: gaps in item numbering
-- 79-978 Terms, defined.: gaps in item numbering
-- 79-1003 Terms, defined.: 2 numbered item(s) not parsed
+- 79-530 Involvement of parents, guardians, and educational decisionmakers; term, defined; legislative findings.: 2 numbered item(s) not parsed
 - 79-1035.03 School lands, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 79-1101 Legislative findings and intent; terms, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 79-1114 Adjusted average per pupil cost of the preceding year, defined.: no definitions recognized
-- 79-1116 Average per pupil cost of the service agency, defined.: no definitions recognized
-- 79-1118.01 Disability, defined; diagnosis.: gaps in item numbering
 - 79-2101 Learning community, defined; fiscal year.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 79-2202 Terms, defined.: scope not understood (act name not found in act table)
-- 79-2503 Terms, defined.: 1 numbered item(s) not parsed
-- 81-2,149 State-certified seeds; plant parts; approval of standards; certification, defined.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 81-2,156 Hybrid seed corn; cross, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 81-2,282 Adulteration of food; prohibited; adulteration, defined; deceptive trade practice.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 81-2,283 Misbranded food; prohibited; misbranded, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 81-2,284 Deceptive packaging of food; prohibited; deceptively packed or packaged, defined.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 81-2,285 False advertisement regarding food; prohibited; false advertisement, defined.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 81-8,316 Terms, defined.: gaps in item numbering
-- 81-15,119 Terms, defined.: gaps in item numbering
-- 81-15,238 Definitions, where found.: no definitions recognized
-- 81-15,241 Council, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 81-15,242 Department, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 81-15,243 Director, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 81-15,244 Private onsite wastewater treatment system, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 81-15,315 Terms, defined.: item numbering starts at 2
 - 81-117.01 Terms, defined.: 1 numbered item(s) not parsed
-- 81-520.01 Statewide open burning ban; waiver; permit; fee; terms, defined.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 81-542 Terms, defined.: 1 numbered item(s) not parsed
-- 81-829.07 Terms, defined.: gaps in item numbering
-- 81-833 Terms, defined.: gaps in item numbering
-- 81-885.01 Terms, defined.: gaps in item numbering
 - 81-1102 Terms, defined.: 1 numbered item(s) not parsed
 - 81-1117.04 Computer file data; public records defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
 - 81-1202 Job training grant, defined.: operative date December 31, 2026 is still ahead: the text shown may not be in force yet
-- 81-1401 Terms, defined.: gaps in item numbering
 - 81-1521.08 Hazardous waste; terms, defined.: 1 numbered item(s) not parsed
-- 81-2014 Terms, defined.: item numbering starts at 2
+- 81-1616 Procedures for insuring compliance with Nebraska Energy Code; costs; appeal.: 1 numbered item(s) not parsed
+- 81-2014 Terms, defined.: 1 numbered item(s) not parsed
 - 81-3420 Practice of architecture, defined.: 1 numbered item(s) not parsed
 - 81-3421 Practice of engineering, defined.: 1 numbered item(s) not parsed
-- 81-3720 County Visitors Improvement Fund; use; visitor attraction, defined.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 82-318 Public buildings; artwork; terms, defined.: gaps in item numbering
-- 83-174.01 Dangerous sex offender; terms, defined.: 2 numbered item(s) not parsed
-- 83-961 Terms, defined.: 1 numbered item(s) not parsed
-- 84-602.03 Taxpayer Transparency Act; terms, defined.: item numbering starts at 2
-- 84-934 Definitions, where found.: no definitions recognized
-- 84-936 Lawful occupation, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 84-937 Least restrictive regulation, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 84-938 Occupational board, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 84-939 Occupational license, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 84-941 Personal qualifications, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 84-941.01 Potentially disqualifying conviction, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 84-942 Private certification, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 84-943 Provider, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 84-944 Registration, defined.: scope not understood; 2 numbered item(s) not parsed (no recognizable scope phrase)
-- 84-944.01 United States Military, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 84-1301 Terms, defined.: item numbering starts at 2
-- 84-1310 Defined contribution benefit; employee account.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 84-1310.01 Defined contribution benefit; employee account; investment options; procedures; administration.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 84-1311 Defined contribution benefit; employer account; investment.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 84-1311.03 Defined contribution benefit; employer account; investment options; procedures; administration.: scope not understood; no definitions recognized (no recognizable scope phrase)
-- 84-1409 Terms, defined.: item numbering starts at 2
-- 85-9,139.01 Federal State Postsecondary Review Program; professional program, defined.: scope not understood (act name not found in act table)
+- 81-3515 Practice of geology, defined.: 1 numbered item(s) not parsed
+- 84-944 Registration, defined.: 2 numbered item(s) not parsed
+- 84-1301 Terms, defined.: 1 numbered item(s) not parsed
 - 85-605 University of Nebraska or community college; interference with operation; terms, defined.: no definitions recognized
-- 85-901 Eye protective devices; required; when; term, defined; Commissioner of Education; duties.: scope not understood; 2 numbered item(s) not parsed (no recognizable scope phrase)
-- 85-1402 Terms, defined.: item numbering starts at 2
-- 85-1906 Eligible postsecondary educational institution, defined.: 1 numbered item(s) not parsed
-- 85-2232 Definitions.: no definitions recognized
-- 85-2403 Terms, defined.: gaps in item numbering
-- 85-3103 Attracting Excellence to Teaching Program; created; terms, defined.: scope not understood (act name not found in act table)
-- 85-3107 Enhancing Excellence in Teaching Program; created; terms, defined.: scope not understood; 1 numbered item(s) not parsed (act name not found in act table)
-- 86-5,104 Terms, defined.: gaps in item numbering
+- 85-931 Graduate degree programs, defined.: 2 numbered item(s) not parsed
 - 86-203 Definitions, where found.: no definitions recognized
-- 86-1203 Definitions, where found.: no definitions recognized
-- 86-1204 Antenna, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1206 Applicant, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1207 Application, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1208 Authority, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1209 Authority pole, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1210 Collocate or collocation, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1211 Communications facility, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1212 Communications network, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1213 Communications service, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1214 Communications service provider, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1215 Decorative pole, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1216 Fee, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1217 Historic district, defined.: scope not understood; single term taken from title, scope unknown (act name not found in act table)
-- 86-1218 Law, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1219 Microwireless facility, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1220 Permit, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1221 Person, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1222 Public power supplier, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1223 Rate, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1224 Right-of-way, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1225 Rural public power supplier, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1226 Small wireless facility, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1227 Technically feasible, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1228 Utility pole, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1229 Wireless facility, defined.: scope not understood (no recognizable scope phrase)
-- 86-1230 Wireless infrastructure provider, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1231 Wireless provider, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1232 Wireless services, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1233 Wireless services provider, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1234 Wireless support structure, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1235 Wireline backhaul facility, defined.: scope not understood; single term taken from title, scope unknown (no recognizable scope phrase)
-- 86-1702 Terms, defined.: gaps in item numbering
-- 86-1802 Terms, defined.: 1 numbered item(s) not parsed; gaps in item numbering; operative date July 1, 2027 is still ahead: the text shown may not be in force yet
+- 86-1802 Terms, defined.: 1 numbered item(s) not parsed; operative date July 1, 2027 is still ahead: the text shown may not be in force yet
 - 87-128 Terms, defined.: 1 numbered item(s) not parsed
 - 87-301 Terms, defined.: 1 numbered item(s) not parsed
 - 87-402 Terms, defined.: 1 numbered item(s) not parsed
-- 87-902 Terms, defined.: gaps in item numbering
-- 87-1102 Terms, defined.: 1 numbered item(s) not parsed; gaps in item numbering
-- 87-1302 Terms, defined.: 1 numbered item(s) not parsed; gaps in item numbering
-- 87-1403 Terms, defined.: 1 numbered item(s) not parsed; gaps in item numbering
-- 88-526 Terms, defined.: gaps in item numbering
+- 87-1403 Terms, defined.: 1 numbered item(s) not parsed

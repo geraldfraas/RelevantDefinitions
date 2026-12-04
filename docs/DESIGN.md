@@ -130,4 +130,6 @@ Range, article and chapter-wide scopes; cross-reference definitions ("has the sa
 
 ## Open decisions
 
-None at present. Next input needed: a run of `scripts/extract.bat` (send back `data/definitions.json` and `data/build_report.md`), and ideally one real saved full-text chapter page (for example chapter 48) for the tests.
+- **Scope of stand-alone "X, defined." sections** (about 70 in the 12/4 build): sections that define one term with no scope words and no "definitions found in" pointer. Options: apply to the article (needs article boundaries, not in the index yet), apply to the chapter, or show "scope not stated". Needs the owner's call.
+
+Next input needed: a run of `scripts/extract.bat` (send back `data/definitions.json` and `data/build_report.md`), and ideally one real saved full-text chapter page (for example chapter 48) for the tests.

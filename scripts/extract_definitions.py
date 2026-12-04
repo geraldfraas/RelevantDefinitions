@@ -333,7 +333,7 @@ def build(raw_dir):
     scopes = {s: nelaws.parse_scope(p, acts) for s, p in pages.items()}
     nelaws.inherit_pointer_scopes(pages, scopes)
 
-    sections, review, by_text, skipped_text = [], [], [], []
+    sections, review, by_text, skipped_text, embedded = [], [], [], [], []
     for section, page in sorted(pages.items(), key=lambda kv: nelaws.section_sort_key(kv[0])):
         defs = nelaws.extract_definitions(page)
         if defs["kind"] == "none":
@@ -363,6 +363,14 @@ def build(raw_dir):
             span = order.chapter_range(scope.get("chapter", ""))
             if span:
                 scope["ranges"] = [span]
+
+        # A substantive section that defines a term in passing, with no scope of its own, is not
+        # published as a definitions section; it is kept separately so nothing is lost.
+        if scope["type"] == "unparsed" and nelaws.is_embedded_definition(page):
+            embedded.append({"section": section, "title": page["title"],
+                             "chapter": order.chapter_of.get(section, section.split("-")[0]),
+                             "terms": [t["term"] for t in defs["terms"]]})
+            continue
 
         # every range endpoint must exist in the section index
         missing = []
@@ -431,6 +439,7 @@ def build(raw_dir):
         "acts": [{"name": v["name"], "ranges": v["ranges"], "source_section": v["source_section"]}
                  for v in sorted(acts.values(), key=lambda v: v["name"])],
         "definition_sections": sections,
+        "embedded_definitions": embedded,
         "section_index": {
             chapter: [[r["section"], r["status"], r["title"] if r["status"] == "current" else ""] for r in rows]
             for chapter, rows in index.items()
@@ -464,6 +473,7 @@ def build(raw_dir):
         "latest_effective_date": latest_date(effective_dates),
         "found_by_text": by_text,
         "skipped_text": skipped_text,
+        "embedded": embedded,
         "pages_parsed": len(pages),
         "pages_unreadable": unreadable,
         "acts_found": len(acts),
@@ -498,6 +508,7 @@ def render_report(report):
         f"- Definitions sections: {report['definition_sections']} "
         f"(clean: {report['clean_sections']}, needs review: {len(report['needs_review'])})",
         f"- Defined terms: {report['definition_terms']}",
+        f"- Defined in passing inside other sections (not published): {len(report['embedded'])}",
         f"- Scope types: {report['scope_types']}",
         f"- Scope resolution: {report['scope_resolution']}",
     ]
@@ -522,6 +533,10 @@ def render_report(report):
     if report["found_by_text"]:
         lines += ["", "## Found by opening words, not by title (spot-check these)", ""]
         lines += [f"- {r['section']} {r['title']} ({r['terms']} terms)" for r in report["found_by_text"]]
+    if report["embedded"]:
+        lines += ["", f"## Defined in passing inside other sections ({len(report['embedded'])}; kept in "
+                      "embedded_definitions, not published as definitions sections)", ""]
+        lines += [f"- {r['section']} {r['title']}" for r in report["embedded"]]
     if report["skipped_text"]:
         lines += ["", "## Opened like definitions but left out (terms or scope unclear)", ""]
         lines += [f"- {r['section']} {r['title']}: {r['why']}" for r in report["skipped_text"]]

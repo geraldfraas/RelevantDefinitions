@@ -179,7 +179,9 @@ class Build(unittest.TestCase):
                 (raw / "sections" / src.name).write_bytes(src.read_bytes())
             data, report = ed.build(raw)
         reviewed = {r["section"] for r in report["needs_review"]}
-        self.assertIn("28-107", reviewed)  # 'defined' in the title, but not a definitions section
+        # 'defined' in the title, but not a definitions section: kept aside, not published or reviewed
+        self.assertNotIn("28-107", reviewed)
+        self.assertIn("28-107", {r["section"] for r in data["embedded_definitions"]})
         self.assertIn("48-114", reviewed)  # act not in the act table
         self.assertNotIn("48-602", reviewed)
         secs = {r["section"]: r for r in data["definition_sections"]}
@@ -414,6 +416,84 @@ class ScopeFixes(unittest.TestCase):
         scopes = {k: nelaws.parse_scope(p, {}) for k, p in pages.items()}
         nelaws.inherit_pointer_scopes(pages, scopes)
         self.assertEqual((scopes["8-358"]["type"], scopes["8-358"]["ranges"]), ("sections", [["8-356", "8-384"]]))
+
+
+class CleanupRound1(unittest.TestCase):
+    """Patterns found in the 12/3 full build, fixed 12/4."""
+
+    def term(self, text):
+        found = nelaws._term_from_item(text)
+        return found and found[0]
+
+    def test_definition_verbs(self):
+        self.assertEqual(self.term("Successors mean those persons, other than creditors"), "Successors")
+        self.assertEqual(self.term("Donor has the definition found in section 71-4825; and"), "Donor")
+        self.assertEqual(self.term("Protected person is as defined in section 30-2601;"), "Protected person")
+        self.assertEqual(self.term("Marijuana shall have the meaning as provided in section 28-401."), "Marijuana")
+        self.assertEqual(self.term("Mean sea level means the level"), "Mean sea level")
+
+    def test_term_cleanup(self):
+        self.assertEqual(self.term("Except as provided in section 9-426.02, lottery shall not mean x"), "lottery")
+        self.assertEqual(self.term("Unborn child or fetus each mean an individual"), "Unborn child or fetus")
+        self.assertEqual(self.term("For purposes of sections 8-701 to 8-709, banking institution means a bank"),
+                         "banking institution")
+        self.assertEqual(self.term('"Revocable", as applied to a trust, means revocable'), "Revocable")
+        self.assertEqual(self.term("Vacant, referring to buildings, means unoccupied"), "Vacant")
+        self.assertEqual(self.term("Board, board of county commissioners, or board of county supervisors means x"),
+                         "Board, board of county commissioners, or board of county supervisors")
+
+    def test_not_terms(self):
+        self.assertIsNone(self.term("Verification shall occur by a pharmacist and include x"))
+        self.assertIsNone(self.term("Any term defined in the Nebraska Revenue Act of 1967 has the same meaning"))
+        self.assertIsNone(self.term("A qualifying business need not be located within the city"))
+
+    def test_item_with_letter(self):
+        page = {"section": "28-1418.01", "title": "Terms, defined.", "paragraphs": [
+            "For purposes of this act:", "(1) Cigarette means a roll;", "(2) Delivery sale means a sale;",
+            "(3)(a) Electronic nicotine delivery system means a device.", "(b) It includes vapes.",
+            "(4) Self-service display means a display."]}
+        found = nelaws.extract_definitions(page)
+        self.assertEqual([t["term"] for t in found["terms"]],
+                         ["Cigarette", "Delivery sale", "Electronic nicotine delivery system", "Self-service display"])
+        self.assertEqual(found["notes"], [])
+
+    def test_long_single_term_from_text(self):
+        page = {"section": "52-1303", "title": "Buyer in the ordinary course of business, defined.", "paragraphs": [
+            "Buyer in the ordinary course of business shall mean a person who buys farm products."]}
+        found = nelaws.extract_definitions(page)
+        self.assertEqual([t["term"] for t in found["terms"]], ["Buyer in the ordinary course of business"])
+
+    def test_scope_phrases(self):
+        def scope(text, section):
+            return nelaws.parse_scope({"section": section, "title": "", "paragraphs": [text]}, {})
+        self.assertEqual(scope("(RULLCA 1001) In sections 21-170 to 21-184:", "21-170")["ranges"], [["21-170", "21-184"]])
+        self.assertEqual(scope("(1) As used in this rule: (a) A patient is", "27-504")["ranges"], [["27-504", "27-504"]])
+        self.assertEqual(scope("For the purpose of this section and section 30-3214 trust shall mean x", "30-3213")["ranges"],
+                         [["30-3213", "30-3213"], ["30-3214", "30-3214"]])
+        s = scope("As used in the Agricultural Liming Materials Act, the definitions in sections 2-4303 to 2-4318.01 "
+                  "shall apply.", "2-4302")
+        self.assertEqual((s["type"], s["points_to"]), ("pointer", [["2-4303", "2-4318.01"]]))
+
+    def test_citation_followed_by_another_sentence(self):
+        table = nelaws.build_act_table([{"section": "37-1201", "paragraphs": [
+            "Sections 37-1201 to 37-12,110 shall be known and may be cited as the State Boat Act. It is the policy "
+            "of this state to promote safety."]}])
+        self.assertEqual(table["state boat act"]["ranges"], [["37-1201", "37-12,110"]])
+
+    def test_named_things_that_are_not_acts(self):
+        table = nelaws.build_act_table([
+            {"section": "83-305", "paragraphs": ["The institution shall be known as the Lincoln Regional Center. It "
+                                                 "shall serve the state."]},
+            {"section": "2-3413", "paragraphs": ["The State Treasurer shall establish a fund to be known as the Dry "
+                                                 "Bean Fund."]}])
+        self.assertEqual(table, {})
+
+    def test_embedded_definition(self):
+        self.assertTrue(nelaws.is_embedded_definition({"title": "Conspiracy, defined; penalty.", "paragraphs": [
+            "(1) A person shall be guilty of criminal conspiracy if, with intent to promote a felony:"]}))
+        self.assertFalse(nelaws.is_embedded_definition({"title": "Building, defined.", "paragraphs": ["x"]}))
+        self.assertFalse(nelaws.is_embedded_definition({"title": "Learning community, defined; fiscal year.",
+                                                        "paragraphs": ["Learning community means a subdivision."]}))
 
 
 class ChapterLabels(unittest.TestCase):
