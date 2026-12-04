@@ -378,6 +378,7 @@ def build_act_table(pages):
         if not match:
             continue
         name = (match.group("name") or match.group("name2") or "").strip().strip("\"“”").strip()
+        name = re.split(r"\s+and\s+may\s+(?:also\s+)?be\s+referred\s+to\s+as\b", name)[0].strip().strip("\"“”").strip()
         lead = match.group("lead") if match.group("name") else match.group("lead2")
         if not name or len(name) > 120:
             continue
@@ -395,7 +396,7 @@ def build_act_table(pages):
 _UNLESS_RE = re.compile(r"unless the context (?:clearly |otherwise )?(?:otherwise )?(?:requires|indicates|is shown)", re.I)
 _INTRO_RE = re.compile(
     r"\b(as used in|as used throughout|for purposes of|for the purposes? of|when used in|"
-    r"for purposes of the definitions in|used in|^in(?= (?:sections?|this|the) ))\b",
+    r"for purposes of the definitions in|used in|where appearing in|^in(?= (?:sections?|this|the) ))\b",
     re.I,
 )
 _WHERE_FOUND_RE = re.compile(
@@ -507,17 +508,20 @@ def parse_scope(page, act_table):
         result["chapter"] = section.split("-")[0]
         return result
 
-    numbered = re.match(r".{0,40}?\bChapter\s+(?P<chapter>\d{1,3})\b(?P<article>,?\s+articles?\s+\d+)?", window, re.I | re.S)
-    if intro and numbered:
+    numbered = re.match(r".{0,40}?\bChapter\s+(?P<chapter>\d{1,3})\b(?:,?\s+articles?\s+(?P<article>\d+))?", window, re.I | re.S)
+    borrowed = re.match(r".{0,60}?\b(?:same\s+meaning|meaning\s+given|definition)", lead[: intro.start()] if intro else "", re.I | re.S)
+    if intro and numbered and not borrowed:
         if numbered.group("article"):
-            result["notes"].append(f"scope is Chapter {numbered.group('chapter')}{numbered.group('article')}; "
-                                   "article boundaries are not in the section index")
+            # Ranges are filled in by resolve_articles(), which knows the chapter index order.
+            result.update(type="article", resolution="explicit",
+                          chapter=numbered.group("chapter"), article=numbered.group("article"))
             return result
         result.update(type="chapter", resolution="explicit", chapter=numbered.group("chapter"))
         return result
 
     if intro and re.search(r"\bthis article\b", window[:80], re.I):
-        result["notes"].append("scope is 'this article'; article boundaries are not in the section index")
+        result.update(type="article", resolution="explicit",
+                      chapter=section.split("-")[0], article=article_of(section))
         return result
 
     act = _ACT_NAME_RE.search(window if intro else lead) or _ACT_NAME_RE.search(lead)
@@ -542,14 +546,54 @@ def parse_scope(page, act_table):
     return result
 
 
-def inherit_pointer_scopes(definition_pages, scopes):
-    """Sections inside a 'definitions found in sections X to Y' range inherit its scope."""
+def article_of(section):
+    """Article number from a Nebraska section number: 70-601 -> '6', 2-3202 -> '32',
+    44-32,100 -> '32', 60-6,212 -> '6', 70-604.02 -> '6'. None if it cannot tell."""
+    rest = section.partition("-")[2]
+    if "," in rest:
+        base = rest.split(",")[0]
+        return base if base.isdigit() else None
+    base = rest.split(".")[0]
+    if not base.isdigit() or len(base) < 3:
+        return None
+    return str(int(base[:-2]))
+
+
+def article_range(order, chapter, article):
+    """[first, last] section of Chapter N, article M in index order, or None."""
+    rows = [s for s in order.by_chapter.get(str(chapter), []) if article_of(s) == str(article)]
+    if not rows:
+        rows = [s for c, secs in order.by_chapter.items() if same_chapter(c, chapter)
+                for s in secs if article_of(s) == str(article)]
+    return [rows[0], rows[-1]] if rows else None
+
+
+def resolve_articles(scopes, order):
+    """Turn 'article' scopes into section ranges; unresolvable ones become unparsed."""
+    for scope in scopes.values():
+        if scope["type"] != "article":
+            continue
+        span = article_range(order, scope["chapter"], scope["article"]) if scope.get("article") else None
+        if span:
+            scope.update(type="sections", ranges=[span], resolution="article")
+            scope["notes"].append(f"Chapter {scope['chapter']}, article {scope['article']} (sections {span[0]} to {span[1]})")
+        else:
+            scope["type"] = "unparsed"
+            scope["notes"].append(f"article {scope.get('article')} of Chapter {scope['chapter']} not found in the index")
+
+
+def inherit_pointer_scopes(definition_pages, scopes, order=None):
+    """Sections inside a 'definitions found in sections X to Y' range inherit its scope.
+
+    `order` (a SectionOrder) is the chapter index order, which is authoritative:
+    44-32,100 comes after 44-3299, which plain numeric sorting gets wrong.
+    """
     for sec, scope in scopes.items():
         if scope["type"] != "pointer":
             continue
         for start, end in scope.get("points_to", []):
             for other, other_scope in scopes.items():
-                if other_scope["type"] == "unparsed" and _in_range_loose(other, start, end):
+                if other_scope["type"] == "unparsed" and _in_range_loose(other, start, end, order):
                     applies = scope.get("applies_as")
                     other_scope.update(
                         type=applies or "unparsed",
@@ -563,7 +607,11 @@ def inherit_pointer_scopes(definition_pages, scopes):
                                             if n not in ("no recognizable scope phrase", "act name not found in act table")]
 
 
-def _in_range_loose(section, start, end):
+def _in_range_loose(section, start, end, order=None):
+    if order is not None:
+        inside = order.in_range(section, start, end)
+        if inside is not None:
+            return inside
     return section_sort_key(start) <= section_sort_key(section) <= section_sort_key(end)
 
 
@@ -573,7 +621,7 @@ _VERB_RE = re.compile(
     r"\b(shall\s+mean\s+and\s+include|means\s+and\s+includes|shall\s+mean|shall\s+include|"
     r"shall\s+refer\s+to|shall\s+be\s+construed\s+to\s+mean|shall\s+have\s+the\s+same\s+meaning|"
     r"has\s+the\s+same\s+meaning|have\s+the\s+same\s+meaning|has\s+the\s+meaning|"
-    r"has\s+the\s+definition\s+(?:found|given|provided|set\s+out)\s+in|shall\s+have\s+the\s+meaning|is\s+(?:as\s+)?defined\s+in|"
+    r"(?:has|shall\s+have)\s+the\s+definitions?\s+(?:found|given|provided|set\s+out)\s+in|has\s+the\s+following\s+meaning|denotes|shall\s+have\s+the\s+meaning|is\s+(?:as\s+)?defined\s+in|"
     r"are\s+(?:as\s+)?defined\s+in|"
     r"shall\s+signify|signif(?:y|ies)|means|includes|include|refers\s+to|is\s+defined\s+as|are\s+defined\s+as|"
     r"mean)\b"  # plural "Successors mean ..."; lowercase only, so "Mean sea level means" still works

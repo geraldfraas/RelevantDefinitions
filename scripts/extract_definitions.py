@@ -331,7 +331,8 @@ def build(raw_dir):
 
     acts = nelaws.build_act_table(every.values())  # citation sentences can sit under any title
     scopes = {s: nelaws.parse_scope(p, acts) for s, p in pages.items()}
-    nelaws.inherit_pointer_scopes(pages, scopes)
+    nelaws.resolve_articles(scopes, order)
+    nelaws.inherit_pointer_scopes(pages, scopes, order)
 
     sections, review, by_text, skipped_text, embedded = [], [], [], [], []
     for section, page in sorted(pages.items(), key=lambda kv: nelaws.section_sort_key(kv[0])):
@@ -399,8 +400,13 @@ def build(raw_dir):
         if section in duplicates:
             problems.append("appears more than once on the chapter page (possibly a version with a later operative date)")
         operative = page.get("operative_date")
+        takes_effect = None
         if operative and is_future(operative):
-            problems.append(f"operative date {operative} is still ahead: the text shown may not be in force yet")
+            if parse_date(operative) is None:
+                problems.append(f"operative date '{operative}' could not be read")
+            else:
+                # Decision (Dec 2026): a later operative date is shown as a note, not a review item.
+                takes_effect = f"Takes effect {operative}. Until then, earlier wording may apply."
 
         record = {
             "section": section,
@@ -417,6 +423,8 @@ def build(raw_dir):
             record["effective_date"] = page["effective_date"]
         if operative:
             record["operative_date"] = operative
+        if takes_effect:
+            record["note"] = takes_effect
         sections.append(record)
         if found_by[section] == "text":
             by_text.append({"section": section, "title": page["title"], "terms": len(defs["terms"])})
@@ -527,7 +535,7 @@ def render_report(report):
     if report["duplicate_sections"]:
         checks.append("- Sections that appear twice on a chapter page: " + ", ".join(report["duplicate_sections"]))
     if report["operative_later"]:
-        checks.append("- Sections whose Operative Date is still ahead (text may not be in force yet): "
+        checks.append("- Sections whose Operative Date is still ahead (shown with a 'Takes effect' note): "
                       + ", ".join(f"{s} ({d})" for s, d in report["operative_later"][:40]))
     lines += ["", "## Chapter page checks", ""] + (checks or ["Every current section in the index was found on its chapter page."])
     if report["found_by_text"]:

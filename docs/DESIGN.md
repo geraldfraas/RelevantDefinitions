@@ -128,8 +128,12 @@ Range, article and chapter-wide scopes; cross-reference definitions ("has the sa
 
 - **Statute source: full-text chapter pages** (decided 2026-12-03). `laws/laws-index/chapNN-full.html` holds every section of a chapter in the same layout as the single-section print view (bold "NN-NNN. Title." heading, body paragraphs, then `source`, `cross` and `anno` blocks). About 90 downloads replace the chapter-list-plus-sections crawl, and definitions sections are also found by their opening words, which closes most of the title-filter gap. The chapter indexes are still downloaded for section order and status, and as a cross-check. Not yet seen: a real saved chapter page in the repo (the test page is assembled from the print view; see `tests/fixtures/statutes/full/README.md`).
 
+- **Later operative dates are a note, not a review item** (decided 2026-12-04). A section whose Operative Date is still ahead keeps `operative_date` and gets `note: "Takes effect <date>. Until then, earlier wording may apply."` It is no longer counted in `needs_review`. An operative date that cannot be read is still flagged.
+
+- **Article scopes from section numbers** (2026-12-04). Nebraska section numbers carry their article: 70-601 and 70-6,101 are in article 6, 2-3202 and 44-32,100 in article 32. "As used in this article" and "For purposes of Chapter 70, article 6" become a `sections` scope covering the first to last section of that article in index order (`resolution: "article"`). A phrase like "same meaning as used in Chapter 77, article 27" borrows a meaning and is not read as scope.
+
+- **Ranges follow index order** (2026-12-04). 44-32,100 comes after 44-3299. Pointer ranges ("definitions found in sections 44-3294 to 44-32,114") are checked against the chapter index order, not by plain numeric sorting, which wrongly left 21 sections unscoped.
+
 ## Open decisions
 
-- **Scope of stand-alone "X, defined." sections** (about 70 in the 12/4 build): sections that define one term with no scope words and no "definitions found in" pointer. Options: apply to the article (needs article boundaries, not in the index yet), apply to the chapter, or show "scope not stated". Needs the owner's call.
-
-Next input needed: a run of `scripts/extract.bat` (send back `data/definitions.json` and `data/build_report.md`), and ideally one real saved full-text chapter page (for example chapter 48) for the tests.
+- **Scope of stand-alone "X, defined." sections** (55 in the 12/4 build, after the article and ordering fixes). They are mostly civil procedure (Chapter 25), evidence (27), criminal procedure (29) and insurance (44), not mostly criminal law. Proposed: (1) inside exactly one act's range (16): use that act, marked inferred; (2) "this code" (4): Chapter 25 and 29 mean their procedure code, so chapter-wide; Chapter 55 means the Nebraska Code of Military Justice; (3) names an act missing from the act table (4): add the act by hand; (4) no scope words and no act (31): chapter-wide, marked "scope not stated in the section". Being settled through the review sheet, which becomes `data/overrides.json`.
