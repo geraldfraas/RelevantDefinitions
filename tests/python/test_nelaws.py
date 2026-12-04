@@ -291,7 +291,7 @@ class BuildFromChapterPages(unittest.TestCase):
         self.assertIn("48-604", report["missing_from_full_pages"])
         self.assertEqual(data["meta"]["latest_effective_date"], "July 18, 2026")
         self.assertEqual(data["meta"]["chapters_from_full_pages"], 1)
-        self.assertIn(("48-606", "January 1, 2027"), report["operative_later"])
+        self.assertIn(("48-606", "January 1, 2027"), report["operative_later"])  # assumes the test runs before 2027
         self.assertIn("Found by opening words", rendered)
         self.assertIn("28", report["chapters_without_full_page"])
 
@@ -299,6 +299,61 @@ class BuildFromChapterPages(unittest.TestCase):
         self.assertEqual(ed.full_url("1"), "https://nebraskalegislature.gov/laws/laws-index/chap01-full.html")
         self.assertEqual(ed.full_url("48"), "https://nebraskalegislature.gov/laws/laws-index/chap48-full.html")
         self.assertIsNone(ed.full_url("2A"))
+
+
+class RealChapterPage(unittest.TestCase):
+    """real_chap_48.html: chapter 48 as downloaded from laws-index/chap48-full.html on 2026-12-03."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.parsed = nelaws.parse_full_chapter((FIX / "full" / "real_chap_48.html").read_bytes(), "48")
+        cls.by = {p["section"]: p for p in cls.parsed}
+        cls.index = nelaws.parse_chapter_index(read("chapters", "chapter_48.html"))
+
+    def test_every_index_section_is_on_the_page_in_order(self):
+        self.assertEqual([p["section"] for p in self.parsed], [r["section"] for r in self.index])
+
+    def test_statuses_agree_with_the_index(self):
+        for row in self.index:
+            self.assertEqual(self.by[row["section"]]["status"], row["status"], row["section"])
+
+    def test_bodies_match_saved_section_pages(self):
+        for sec in ("48-114", "48-115", "48-601", "48-602", "48-603", "48-604", "48-606"):
+            self.assertEqual(self.by[sec]["paragraphs"], page(sec)["paragraphs"], sec)
+
+    def test_no_source_or_annotation_text_in_bodies(self):
+        text = " ".join(" ".join(p["paragraphs"]) for p in self.parsed)
+        self.assertNotIn("Source:", text)
+        self.assertNotIn("R.S.1913", text)
+
+    def test_build(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raw = Path(tmp)
+            for sub in ("chapters", "sections", "full"):
+                (raw / sub).mkdir()
+            (raw / "chapters" / "chapter_48.html").write_bytes((FIX / "chapters" / "chapter_48.html").read_bytes())
+            (raw / "full" / "chap_48.html").write_bytes((FIX / "full" / "real_chap_48.html").read_bytes())
+            data, report = ed.build(raw)
+        self.assertEqual(report["missing_from_full_pages"], [])
+        self.assertEqual(report["sections_on_full_pages"], 935)
+        secs = {r["section"]: r for r in data["definition_sections"]}
+        self.assertEqual(secs["48-602"]["scope"]["act_name"], "Employment Security Law")
+        self.assertGreaterEqual(len(secs), 45)
+
+
+class ChapterLabels(unittest.TestCase):
+    def test_zero_padded_label(self):
+        page_html = "<strong>1-105.\n Act, how cited.</strong><br><p>Sections 1-105 to 1-170 shall be known.</p>"
+        for label in ("1", "01", " 1"):
+            self.assertEqual([p["section"] for p in nelaws.parse_full_chapter(page_html, label)], ["1-105"], label)
+        self.assertEqual(nelaws.parse_full_chapter(page_html, "11"), [])
+
+
+class OperativeDates(unittest.TestCase):
+    def test_past_and_future(self):
+        from datetime import date
+        self.assertFalse(ed.is_future("April 8, 2026", today=date(2026, 12, 3)))
+        self.assertTrue(ed.is_future("July 1, 2027", today=date(2026, 12, 3)))
 
 
 if __name__ == "__main__":

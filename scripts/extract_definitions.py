@@ -42,6 +42,7 @@ USER_AGENT = "RelevantDefinitions-extract/0.2 (legislative office tool)"
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_RAW = ROOT / "data" / "raw"
 DEFAULT_OUT = ROOT / "data" / "definitions.json"
+MAX_SINGLES = 25  # more missing sections than this means the chapter pages were misread
 CANDIDATE_TITLE_RE = re.compile(r"defin|how cited|short title|where found|may be cited", re.I)
 
 
@@ -119,7 +120,7 @@ def cmd_index(args):
             sys.exit(f"Found only {len(labels)} chapter links; expected 80 or more. "
                      "Send data/raw/browse-statutes.html so the parser can be fixed, "
                      "or pass --chapters explicitly.")
-    print(f"{len(labels)} chapters. Downloading each chapter's section list "
+    print(f"Step 1 of 3: chapter indexes. {len(labels)} chapters "
           f"(about {len(labels) * args.delay / 60:.0f} minutes; the window may look quiet between updates)...", flush=True)
     try:
         for n, label in enumerate(labels, 1):
@@ -177,7 +178,7 @@ def cmd_fetch(args):
     labels = [c for c in index if not args.chapters or c in args.chapters]
     fetcher = Fetcher(args.raw, args.delay)
     todo = [c for c in labels if full_url(c) and (args.refresh or not full_path(args.raw, c).exists())]
-    print(f"{len(labels)} chapters, {len(todo)} full-text pages still to download "
+    print(f"Step 2 of 3: full-text chapter pages. {len(labels)} chapters, {len(todo)} still to download "
           f"(about {len(todo) * (args.delay + 2) / 60:.0f} minutes)", flush=True)
     try:
         for n, label in enumerate(todo, 1):
@@ -187,13 +188,32 @@ def cmd_fetch(args):
 
         # Safety net: a definitions-titled section that the full page lacks (or
         # whose chapter page failed) is downloaded on its own, the old way.
-        singles = []
+        singles, by_chapter = [], {}
         for label in labels:
-            found = {s["section"] for s in (load_full(args.raw, label) or [])}
-            singles += [r["section"] for r in index[label] if is_title_candidate(r) and r["section"] not in found]
+            parsed = load_full(args.raw, label)
+            found = {s["section"] for s in (parsed or [])}
+            missing = [r["section"] for r in index[label] if is_title_candidate(r) and r["section"] not in found]
+            if missing:
+                why = "page not downloaded" if parsed is None else f"{len(parsed)} sections read from the page"
+                by_chapter[label] = (len(missing), why)
+            singles += missing
         singles = [s for s in singles
                    if args.refresh or not (Path(args.raw) / "sections" / f"{safe_name(s)}.html").exists()]
-        if singles:
+        if by_chapter:
+            print("Definitions-titled sections not found on their chapter page, by chapter:")
+            for label, (count, why) in by_chapter.items():
+                print(f"  chapter {label}: {count} missing ({why})")
+        if len(singles) > MAX_SINGLES:
+            misread = [c for c, (_, why) in by_chapter.items() if why != "page not downloaded"]
+            if misread:
+                advice = ("That many means some chapter pages were not read correctly. Send data/build_report.md "
+                          f"and data/raw/full/chap_{safe_name(misread[0])}.html so the reader can be fixed.")
+            else:
+                advice = "Their chapter pages did not download; run extract.bat again to retry them."
+            print(f"{len(singles)} sections would have to be downloaded one by one, so they are NOT being "
+                  f"downloaded. {advice} The build continues with what was read.", flush=True)
+            singles = []
+        elif singles:
             print(f"{len(singles)} definitions-titled sections were not on a chapter page; "
                   f"downloading them one by one (about {len(singles) * args.delay / 60:.0f} minutes)", flush=True)
         for n, section in enumerate(singles, 1):
@@ -223,6 +243,21 @@ def retrieval_window(raw_dir):
         return None, None
     times = [json.loads(line)["at"] for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
     return (min(times), max(times)) if times else (None, None)
+
+
+def parse_date(value):
+    for fmt in ("%B %d, %Y", "%b %d, %Y"):
+        try:
+            return datetime.strptime(value.replace(".", ""), fmt)
+        except ValueError:
+            pass
+    return None
+
+
+def is_future(value, today=None):
+    """True if a 'July 1, 2027'-style date is after today (unparseable dates count as future, to be safe)."""
+    parsed = parse_date(value)
+    return parsed is None or parsed.date() > (today or datetime.now().date())
 
 
 def latest_date(values):
@@ -266,7 +301,7 @@ def build(raw_dir):
             found_on[sec] = label
             if page["effective_date"]:
                 effective_dates.append(page["effective_date"])
-            if page["operative_date"]:
+            if page["operative_date"] and is_future(page["operative_date"]):
                 operative_later.append((sec, page["operative_date"]))
             if page["status"] == "current" and page["has_body"]:
                 every[sec] = page
@@ -356,8 +391,8 @@ def build(raw_dir):
         if section in duplicates:
             problems.append("appears more than once on the chapter page (possibly a version with a later operative date)")
         operative = page.get("operative_date")
-        if operative:
-            problems.append(f"chapter page shows an operative date of {operative}")
+        if operative and is_future(operative):
+            problems.append(f"operative date {operative} is still ahead: the text shown may not be in force yet")
 
         record = {
             "section": section,
@@ -481,7 +516,7 @@ def render_report(report):
     if report["duplicate_sections"]:
         checks.append("- Sections that appear twice on a chapter page: " + ", ".join(report["duplicate_sections"]))
     if report["operative_later"]:
-        checks.append("- Sections with an Operative Date note: "
+        checks.append("- Sections whose Operative Date is still ahead (text may not be in force yet): "
                       + ", ".join(f"{s} ({d})" for s, d in report["operative_later"][:40]))
     lines += ["", "## Chapter page checks", ""] + (checks or ["Every current section in the index was found on its chapter page."])
     if report["found_by_text"]:
@@ -502,6 +537,7 @@ def render_report(report):
 
 
 def cmd_build(args):
+    print("Step 3 of 3: building data/definitions.json from the saved pages", flush=True)
     data, report = build(args.raw)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
