@@ -43,3 +43,10 @@ A section whose title also names other topics ("Conspiracy, defined; penalty") a
 with a definition and states no scope is not published as a definitions section. It is kept in
 `embedded_definitions` (section, title, chapter, terms) and listed in the build report, so the page can still
 show it as "also defined in" if wanted.
+
+## Saved copy of the downloaded pages
+
+`data/raw-2026-12-03.zip` holds the pages the 12/3/2026 build was made from (chapter list, 90 chapter indexes,
+90 full-text chapter pages, one single section, and the download log; 18 MB, 119 MB unzipped). To rebuild
+without downloading, unzip it so its `raw` folder becomes `data/raw`, then run
+`python scripts/extract_definitions.py build`. Replace it with a new snapshot after each fresh download.
