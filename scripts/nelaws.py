@@ -352,6 +352,8 @@ def build_act_table(pages):
         if not page["paragraphs"]:
             continue
         sentence = page["paragraphs"][0]
+        if "cited as" not in sentence and "known as" not in sentence:
+            continue  # cheap test first: the full pattern is slow on long paragraphs
         match = _CITED_AS_RE.search(sentence)
         if not match:
             continue
