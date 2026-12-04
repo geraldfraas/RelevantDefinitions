@@ -341,6 +341,81 @@ class RealChapterPage(unittest.TestCase):
         self.assertGreaterEqual(len(secs), 45)
 
 
+class ScopeFixes(unittest.TestCase):
+    """Patterns found in the first full statute build (2026-12-03)."""
+
+    TABLE = {
+        nelaws.norm_act_name(n): {"name": n, "ranges": r}
+        for n, r in [
+            ("Plant Protection and Plant Pest Act", [["2-1072", "2-10,117"]]),
+            ("Seller-Assisted Marketing Plan Act", [["59-1701", "59-1762"]]),
+            ("Nebraska Rules of the Road", [["60-601", "60-6,383"]]),
+            ("911 Service System Act", [["86-1032", "86-1086"]]),
+            ("Uniform Declaratory Judgments Act", [["25-21,149", "25-21,164"]]),
+        ]
+    }
+
+    def scope(self, text, section="1-1"):
+        return nelaws.parse_scope({"section": section, "title": "", "paragraphs": [text]}, self.TABLE)
+
+    def test_act_name_ending_must_be_a_whole_word(self):
+        s = self.scope("For purposes of the Plant Protection and Plant Pest Act, unless the context otherwise "
+                       "requires, the definitions found in sections 2-1074.01 to 2-1089 shall be used.")
+        self.assertEqual(s["act_name"], "Plant Protection and Plant Pest Act")
+        self.assertEqual(s["ranges"], [["2-1072", "2-10,117"]])
+
+    def test_plan_act_is_read_whole(self):
+        s = self.scope("For purposes of the Seller-Assisted Marketing Plan Act: (1) Buyer means a person.")
+        self.assertEqual(s["act_name"], "Seller-Assisted Marketing Plan Act")
+        self.assertEqual(s["type"], "act")
+
+    def test_pointer_with_explicit_sections(self):
+        s = self.scope("For purposes of sections 8-356 to 8-384, unless the context otherwise requires, the "
+                       "definitions found in sections 8-358 to 8-370 shall be used.")
+        self.assertEqual((s["type"], s["applies_as"], s["ranges"]), ("pointer", "sections", [["8-356", "8-384"]]))
+        self.assertEqual(s["points_to"], [["8-358", "8-370"]])
+
+    def test_pointer_to_a_chapter(self):
+        s = self.scope("For purposes of Chapter 77 and any statutes dealing with taxation, unless the context "
+                       "otherwise requires, the definitions found in sections 77-102 to 77-132 shall be used.")
+        self.assertEqual((s["applies_as"], s["chapter"]), ("chapter", "77"))
+
+    def test_known_act_names_the_pattern_cannot_read(self):
+        s = self.scope("For purposes of the Nebraska Rules of the Road, the definitions found in sections "
+                       "60-606 to 60-676.01 shall be used.")
+        self.assertEqual(s["act_name"], "Nebraska Rules of the Road")
+        s = self.scope("For purposes of the 911 Service System Act, the definitions found in sections "
+                       "86-1036 to 86-1059 apply.")
+        self.assertEqual(s["ranges"], [["86-1032", "86-1086"]])
+
+    def test_quoted_citation_name(self):
+        for ending in ('"Uniform Declaratory Judgments Act".', '"Uniform Declaratory Judgments Act."',
+                       "“Uniform Declaratory Judgments Act.”"):
+            table = nelaws.build_act_table([{"section": "25-21,164", "paragraphs": [
+                "Sections 25-21,149 to 25-21,164 shall be known and may be cited as the " + ending]}])
+            self.assertEqual(table["uniform declaratory judgments act"]["name"], "Uniform Declaratory Judgments Act",
+                             ending)
+            self.assertEqual(table["uniform declaratory judgments act"]["ranges"], [["25-21,149", "25-21,164"]])
+
+    def test_numbered_chapter_and_article(self):
+        s = self.scope("For purposes of Chapter 39, unless the context otherwise requires: (1) Alley means a way.")
+        self.assertEqual((s["type"], s["chapter"]), ("chapter", "39"))
+        s = self.scope("As used in Chapter 70, article 8, unless the context otherwise requires: (1) Board means x.")
+        self.assertEqual(s["type"], "unparsed")
+        self.assertIn("Chapter 70, article 8", s["notes"][0])
+
+    def test_children_inherit_sections_scope(self):
+        pages = {
+            "8-357": {"section": "8-357", "title": "", "paragraphs": [
+                "For purposes of sections 8-356 to 8-384, the definitions found in sections 8-358 to 8-370 "
+                "shall be used."]},
+            "8-358": {"section": "8-358", "title": "Bank, defined.", "paragraphs": ["Bank means a bank."]},
+        }
+        scopes = {k: nelaws.parse_scope(p, {}) for k, p in pages.items()}
+        nelaws.inherit_pointer_scopes(pages, scopes)
+        self.assertEqual((scopes["8-358"]["type"], scopes["8-358"]["ranges"]), ("sections", [["8-356", "8-384"]]))
+
+
 class ChapterLabels(unittest.TestCase):
     def test_zero_padded_label(self):
         page_html = "<strong>1-105.\n Act, how cited.</strong><br><p>Sections 1-105 to 1-170 shall be known.</p>"

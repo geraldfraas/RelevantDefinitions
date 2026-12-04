@@ -322,20 +322,21 @@ def parse_section_list(text):
 
 _NAME_WORD = r"(?:[A-Z][\w’'\-\.]*|of|and|for|on|the|in|to)"
 _ACT_NAME_RE = re.compile(
-    rf"\bthe\s+((?:{_NAME_WORD}\s+){{0,11}}?(?:Act|Law|Code|Compact|Program|Plan|Agreement|Contract)(?:\s+of\s+\d{{4}})?)"
+    rf"\bthe\s+((?:{_NAME_WORD}\s+){{0,11}}?(?:Act|Law|Code|Compact|Program|Plan|Agreement|Contract)\b"
+    rf"(?:\s+(?:Act|Law|Code))?(?:\s+of\s+\d{{4}})?)"
 )
 
 
 def norm_act_name(name):
-    name = name.replace("’", "'").strip().rstrip(".,;:")
+    name = name.replace("’", "'").strip().strip("\"“”").strip().rstrip(".,;:").strip("\"“”")
     name = re.sub(r"^the\s+", "", name, flags=re.I)
     return re.sub(r"\s+", " ", name).casefold()
 
 
 _CITED_AS_RE = re.compile(
     r"(?:^|\.\s+)(?P<lead>.*?)\bshall\s+be\s+known\s+(?:and\s+(?:may\s+be\s+)?cited\s+)?as\s+the\s+"
-    r"(?P<name>[^.]+?)\s*\.?\s*$|"
-    r"(?P<lead2>.*?)\bmay\s+be\s+cited\s+as\s+the\s+(?P<name2>[^.]+?)\s*\.?\s*$",
+    r"(?P<name>[^.]+?)\s*\.?[\"”]?\s*$|"
+    r"(?P<lead2>.*?)\bmay\s+be\s+cited\s+as\s+the\s+(?P<name2>[^.]+?)\s*\.?[\"”]?\s*$",
     re.S,
 )
 
@@ -354,7 +355,7 @@ def build_act_table(pages):
         match = _CITED_AS_RE.search(sentence)
         if not match:
             continue
-        name = (match.group("name") or match.group("name2") or "").strip()
+        name = (match.group("name") or match.group("name2") or "").strip().strip("\"“”").strip()
         lead = match.group("lead") if match.group("name") else match.group("lead2")
         if not name or len(name) > 120:
             continue
@@ -377,6 +378,42 @@ _WHERE_FOUND_RE = re.compile(
     rf"definitions found in sections?\s+(?P<list>{_LIST_RE.pattern})", re.I
 )
 _GLOBAL_RE = re.compile(r"words and phrases in the statutes of nebraska", re.I)
+
+
+def find_known_act(text, act_table):
+    """Longest act-table name that appears in text as whole words, or None.
+
+    Catches names the pattern cannot read: commas ("Nebraska Educational, Health, ...
+    Act"), a leading number ("911 Service System Act") or no Act/Law/Code ending
+    ("Nebraska Rules of the Road").
+    """
+    low = " " + re.sub(r"\s+", " ", text.replace("’", "'")).casefold() + " "
+    best = None
+    for key in act_table:
+        if len(key) < 8 or (best and len(key) <= len(best)):
+            continue
+        at = low.find(key)
+        while at != -1:
+            if not low[at - 1].isalnum() and not low[at + len(key)].isalnum():
+                best = key
+                break
+            at = low.find(key, at + 1)
+    return best
+
+
+def _resolve_act(name, text, act_table):
+    """(entry, name) for an act named in text: the pattern's name first, then any known act name."""
+    if name:
+        entry = act_table.get(norm_act_name(name))
+        if entry:
+            return entry, name
+    known = find_known_act(text, act_table)
+    if known:
+        return act_table[known], act_table[known]["name"]
+    return None, name
+
+
+_CHAPTER_SCOPE_RE = re.compile(r"\bChapter\s+(?P<chapter>\d{1,3})\b")
 
 
 def parse_scope(page, act_table):
@@ -404,16 +441,22 @@ def parse_scope(page, act_table):
     pointer = _WHERE_FOUND_RE.search(lead)
     if pointer:
         result["points_to"] = parse_section_list(pointer.group("list"))
-        act = _ACT_NAME_RE.search(lead)
-        if act:
-            result["act_name"] = act.group(1)
-            entry = act_table.get(norm_act_name(act.group(1)))
-            if entry and entry["ranges"]:
-                result["ranges"] = entry["ranges"]
-                result["resolution"] = "act_table"
-            else:
-                result["notes"].append("act not found in act table")
         result["type"] = "pointer"
+        before = lead[: pointer.start()]  # "For purposes of <scope>, ... the definitions found in"
+        explicit = re.search(rf"\bsections?\s+(?P<list>{_LIST_RE.pattern})", before, re.I)
+        chapter = _CHAPTER_SCOPE_RE.search(before)
+        act = _ACT_NAME_RE.search(before) or _ACT_NAME_RE.search(lead)
+        entry, name = _resolve_act(act.group(1) if act else None, before or lead, act_table)
+        if explicit:
+            result.update(ranges=parse_section_list(explicit.group("list")), resolution="explicit",
+                          applies_as="sections")
+        elif entry and entry["ranges"]:
+            result.update(ranges=entry["ranges"], resolution="act_table", act_name=name, applies_as="act")
+        elif chapter:
+            result.update(chapter=chapter.group("chapter"), resolution="explicit", applies_as="chapter")
+        else:
+            result["act_name"] = name
+            result["notes"].append("act not found in act table" if name else "pointer scope not recognized")
         return result
 
     # Use the sentence that carries the introducing phrase, not the whole lead.
@@ -436,15 +479,23 @@ def parse_scope(page, act_table):
         result["chapter"] = section.split("-")[0]
         return result
 
+    numbered = re.match(r".{0,40}?\bChapter\s+(?P<chapter>\d{1,3})\b(?P<article>,?\s+articles?\s+\d+)?", window, re.I | re.S)
+    if intro and numbered:
+        if numbered.group("article"):
+            result["notes"].append(f"scope is Chapter {numbered.group('chapter')}{numbered.group('article')}; "
+                                   "article boundaries are not in the section index")
+            return result
+        result.update(type="chapter", resolution="explicit", chapter=numbered.group("chapter"))
+        return result
+
     if intro and re.search(r"\bthis article\b", window[:80], re.I):
         result["notes"].append("scope is 'this article'; article boundaries are not in the section index")
         return result
 
     act = _ACT_NAME_RE.search(window if intro else lead) or _ACT_NAME_RE.search(lead)
-    if act:
-        name = act.group(1)
+    entry, name = _resolve_act(act.group(1) if act else None, window if intro else lead, act_table)
+    if act or entry:
         result["act_name"] = name
-        entry = act_table.get(norm_act_name(name))
         if entry and entry["ranges"]:
             result.update(type="act", ranges=entry["ranges"], resolution="act_table")
         elif entry:
@@ -471,13 +522,17 @@ def inherit_pointer_scopes(definition_pages, scopes):
         for start, end in scope.get("points_to", []):
             for other, other_scope in scopes.items():
                 if other_scope["type"] == "unparsed" and _in_range_loose(other, start, end):
+                    applies = scope.get("applies_as")
                     other_scope.update(
-                        type="act" if scope["ranges"] else "unparsed",
+                        type=applies or "unparsed",
                         ranges=scope["ranges"],
                         act_name=scope["act_name"],
                         resolution="pointer:" + sec,
                     )
-                    other_scope["notes"] = [n for n in other_scope["notes"] if n != "no recognizable scope phrase"]
+                    if applies == "chapter":
+                        other_scope["chapter"] = scope["chapter"]
+                    other_scope["notes"] = [n for n in other_scope["notes"]
+                                            if n not in ("no recognizable scope phrase", "act name not found in act table")]
 
 
 def _in_range_loose(section, start, end):
