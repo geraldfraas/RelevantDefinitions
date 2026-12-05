@@ -30,7 +30,7 @@
 
 ## Federal law cited
 
-- 305 distinct federal citations; 262 can be downloaded (U.S. Code, Code of Federal Regulations); text attached for 0.
+- 296 distinct federal citations; 269 can be downloaded (U.S. Code, Code of Federal Regulations); text attached for 0.
 - Run `python scripts/extract_definitions.py federal` (step 4 of extract.bat) to download the rest.
 
 ## Left out by hand decision (9, from data/overrides.json)
