@@ -59,3 +59,11 @@ without downloading, unzip it so its `raw` folder becomes `data/raw`, then run
 - `nebraska-revised-statutes-<date>.jsonl`: one JSON record per section with `section, chapter, chapter_name, title, status, text, effective_date, operative_date, source, cross_references, url, snapshot`, plus `note` for current sections whose title is the whole entry ("Expiration of act", "Unconstitutional").
 
 The 12/3 snapshot: 90 chapters, 55,677 sections (35,948 current, 35,860 with text; 15,229 repealed; 4,487 transferred). Unofficial; the official text is at nebraskalegislature.gov.
+
+
+## Federal law (step 4, scripts/federal.bat)
+
+- U.S. Code sections: `https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title{T}-section{S}&num=0&edition=prelim`, saved to `data/raw/federal/usc/`.
+- Code of Federal Regulations: eCFR versioner API, `https://www.ecfr.gov/api/versioner/v1/full/{date}/title-{T}.xml?part={P}&section={S}`, with the date from `https://www.ecfr.gov/api/versioner/v1/titles.json`; saved to `data/raw/federal/cfr/`.
+- Public laws link to govinfo (`https://www.govinfo.gov/link/plaw/{congress}/public/{number}`) and are not downloaded.
+- Both sources give the current federal text. Nebraska often adopts the version in force on a stated date; that date is kept as `as_of_dates`.

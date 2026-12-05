@@ -644,3 +644,65 @@ class Corpus(unittest.TestCase):
         self.assertTrue(extras["48-101"]["source"].startswith("Laws 1913, c. 198"))
         self.assertIn("38-507", [p["section"] for p in nelaws.parse_full_chapter(
             '<strong>38-507 .\n Practice of audiology, defined.</strong><p>Practice of audiology means x.</p>', "38")])
+
+
+class Federal(unittest.TestCase):
+    def setUp(self):
+        import federal
+        self.f = federal
+
+    def cites(self, text):
+        return [(c["kind"], c["cite"], c.get("as_of")) for c in self.f.find_citations(text)]
+
+    def test_usc_irc_cfr_pl(self):
+        self.assertEqual(self.cites("a qualified education loan as defined in 26 U.S.C. 221(d), as such section existed on January 1, 2022, of"),
+                         [("usc", "26 U.S.C. 221(d)", "January 1, 2022")])
+        self.assertEqual(self.cites("the federal Safe Drinking Water Act, 42 U.S.C. 300f et seq., as the act existed on January 1, 2021."),
+                         [("usc", "42 U.S.C. 300f et seq.", "January 1, 2021")])
+        self.assertEqual(self.cites("organized under section 501(c)(3) of the Internal Revenue Code of 1986, as amended"),
+                         [("usc", "26 U.S.C. 501(c)(3) (Internal Revenue Code § 501(c)(3))", None)])
+        self.assertEqual([c[:2] for c in self.cites("as described in 20 C.F.R. 404.1205 and under 47 C.F.R. part 25")],
+                         [("cfr", "20 C.F.R. 404.1205"), ("cfr", "47 C.F.R. part 25")])
+        self.assertEqual(self.cites("the Food Security Act of 1985, Public Law 99-198.")[0][:2], ("public_law", "Public Law 99-198"))
+
+    def test_named_act_and_links(self):
+        c = self.f.find_citations("as defined in section 1905(l)(2)(B) of the federal Social Security Act, 42 U.S.C. 1396d(l)(2)(B)")
+        self.assertEqual([x["kind"] for x in c], ["usc", "act"])
+        self.assertIn("granuleid:USC-prelim-title42-section1396d", c[0]["url"])
+        cfr = self.f.find_citations("47 C.F.R. 20.3")[0]
+        self.assertEqual((cfr["url"], self.f.ecfr_query(cfr)), ("https://www.ecfr.gov/current/title-47/section-20.3", "part=20&section=20.3"))
+
+    def test_subsection_text(self):
+        paras = ["(a) In general. Text a.", "(b) Exemption.", "(c) List of exempt organizations", "(1) Corporations organized under Act of Congress.",
+                 "(2) Title-holding corporations.", "(3) Corporations organized and operated exclusively for religious purposes,", "(A) more text",
+                 "(4) Civic leagues.", "(d) Religious and apostolic organizations."]
+        self.assertEqual(self.f.subsection_text(paras, "(c)(3)"),
+                         ["(3) Corporations organized and operated exclusively for religious purposes,", "(A) more text"])
+        self.assertEqual(self.f.subsection_text(paras, "(d)"), ["(d) Religious and apostolic organizations."])
+        self.assertIsNone(self.f.subsection_text(paras, "(q)"))
+
+    def test_parse_pages(self):
+        usc = ('<h3 class="section-head">§221. Interest on education loans</h3><!-- field-start:statute -->'
+               '<p class="statutory-body">(a) Allowance of deduction.</p><p class="statutory-body-1em">(d) Definitions</p>'
+               '<!-- field-end:statute --><h4 class="note-head">Notes</h4>')
+        heading, paras = self.f.parse_usc_page(usc)
+        self.assertEqual(heading, "§221. Interest on education loans")
+        self.assertEqual(paras, ["(a) Allowance of deduction.", "(d) Definitions"])
+        cfr = '<DIV8 N="20.3" TYPE="SECTION"><HEAD>§ 20.3 Definitions.</HEAD><P><I>Commercial mobile radio service.</I> A mobile service.</P></DIV8>'
+        self.assertEqual(self.f.parse_cfr_xml(cfr), ("§ 20.3 Definitions.", ["Commercial mobile radio service. A mobile service."]))
+
+    def test_attach_uses_cached_pages(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as raw:
+            path = self.f.usc_path(raw, "26", "221")
+            path.parent.mkdir(parents=True)
+            path.write_text('<h3 class="section-head">§221. Interest</h3><!-- field-start:statute --><p>(a) A.</p><p>(d) Definitions. D.</p>'
+                            '<!-- field-end:statute -->', encoding="utf-8")
+            data = {"definition_sections": [{"section": "77-2716", "terms": [
+                {"term": "Loan", "text": "as defined in 26 U.S.C. 221(d), as such section existed on January 1, 2022"}]}]}
+            table = self.f.attach(data, raw)
+            entry = table["usc:26:221"]
+            self.assertTrue(entry["fetched"])
+            self.assertEqual(entry["text"], {"(d)": "(d) Definitions. D."})
+            self.assertEqual(entry["as_of_dates"], ["January 1, 2022"])
+            self.assertEqual(data["definition_sections"][0]["terms"][0]["federal"], ["usc:26:221"])

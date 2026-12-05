@@ -34,6 +34,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import federal  # noqa: E402
 import nelaws  # noqa: E402
 
 SCRIPT_VERSION = "0.2.0"
@@ -121,7 +122,7 @@ def cmd_index(args):
             sys.exit(f"Found only {len(labels)} chapter links; expected 80 or more. "
                      "Send data/raw/browse-statutes.html so the parser can be fixed, "
                      "or pass --chapters explicitly.")
-    print(f"Step 1 of 3: chapter indexes. {len(labels)} chapters "
+    print(f"Step 1 of 4: chapter indexes. {len(labels)} chapters "
           f"(about {len(labels) * args.delay / 60:.0f} minutes; the window may look quiet between updates)...", flush=True)
     try:
         for n, label in enumerate(labels, 1):
@@ -179,7 +180,7 @@ def cmd_fetch(args):
     labels = [c for c in index if not args.chapters or c in args.chapters]
     fetcher = Fetcher(args.raw, args.delay)
     todo = [c for c in labels if full_url(c) and (args.refresh or not full_path(args.raw, c).exists())]
-    print(f"Step 2 of 3: full-text chapter pages. {len(labels)} chapters, {len(todo)} still to download "
+    print(f"Step 2 of 4: full-text chapter pages. {len(labels)} chapters, {len(todo)} still to download "
           f"(about {len(todo) * (args.delay + 2) / 60:.0f} minutes)", flush=True)
     try:
         for n, label in enumerate(todo, 1):
@@ -556,6 +557,7 @@ def build(raw_dir, overrides_path=DEFAULT_OVERRIDES):
         (s for s in index_current if found_on.get(s) is None and order.chapter_of.get(s) in full_chapters),
         key=nelaws.section_sort_key)
     not_in_index = sorted((s for s in found_on if s not in status_of), key=nelaws.section_sort_key)
+    fed = federal.attach(data, raw_dir)  # adds cached federal text; downloads happen in the federal step
     no_full = [c for c in index if c not in full_chapters]
     scope_types = Counter(s["scope"]["type"] for s in sections)
     resolution = Counter(s["scope"]["resolution"].split(":")[0] for s in sections)
@@ -591,6 +593,9 @@ def build(raw_dir, overrides_path=DEFAULT_OVERRIDES):
         "scope_resolution": dict(resolution),
         "clean_sections": len(sections) - len(review),
         "needs_review": review,
+        "federal_citations": len(fed),
+        "federal_downloadable": sum(1 for c in fed.values() if federal.downloadable(c)),
+        "federal_fetched": sum(1 for c in fed.values() if c.get("fetched") and not c.get("problem")),
     }
     return data, report
 
@@ -641,6 +646,11 @@ def render_report(report):
     if report["found_by_text"]:
         lines += ["", "## Found by opening words, not by title (spot-check these)", ""]
         lines += [f"- {r['section']} {r['title']} ({r['terms']} terms)" for r in report["found_by_text"]]
+    if report.get("federal_citations"):
+        lines += ["", "## Federal law cited", "",
+                  f"- {report['federal_citations']} distinct federal citations; {report['federal_downloadable']} can be downloaded "
+                  f"(U.S. Code, Code of Federal Regulations); text attached for {report['federal_fetched']}.",
+                  "- Run `python scripts/extract_definitions.py federal` (step 4 of extract.bat) to download the rest."]
     if report.get("override_problems"):
         lines += ["", "## Overrides that did not apply (fix data/overrides.json)", ""]
         lines += [f"- {p}" for p in report["override_problems"]]
@@ -665,8 +675,56 @@ def render_report(report):
     return "\n".join(lines) + "\n"
 
 
+def cmd_federal(args):
+    """Download the federal sections cited in definitions (U.S. Code and eCFR), then attach their text."""
+    print("Step 4 of 4: federal law cited in definitions (U.S. Code and Code of Federal Regulations)", flush=True)
+    out = Path(args.out)
+    if not out.exists():
+        sys.exit("Run the build step first: data/definitions.json is missing.")
+    data = json.loads(out.read_text(encoding="utf-8"))
+    table = federal.attach(data, args.raw)
+    wanted = [c for c in table.values() if federal.downloadable(c) and not c.get("fetched")]
+    print(f"  {len(table)} federal citations; {len(wanted)} to download", flush=True)
+    (Path(args.raw) / "federal" / "usc").mkdir(parents=True, exist_ok=True)
+    (Path(args.raw) / "federal" / "cfr").mkdir(parents=True, exist_ok=True)
+    fetcher = Fetcher(args.raw, args.delay)
+    date = None
+    for i, cite in enumerate(wanted, 1):
+        if cite["kind"] == "usc":
+            url, path = cite["url"], federal.usc_path(args.raw, cite["title"], cite["section"])
+            fetcher.get_to(url, path)
+        else:
+            try:
+                date = date or federal.ecfr_date(args.raw, USER_AGENT)
+            except Exception as exc:  # noqa: BLE001
+                fetcher.failures.append((federal.ECFR_TITLES, str(exc)))
+                print("FAIL eCFR titles list:", exc)
+                continue
+            url = federal.ECFR_FULL.format(date=date, title=cite["title"], query=federal.ecfr_query(cite))
+            path = federal.cfr_path(args.raw, cite["key"])
+            if not path.exists():
+                time.sleep(args.delay)
+                try:
+                    _, body = federal.http_get_compressed(url, USER_AGENT)
+                    path.write_bytes(body)
+                except Exception as exc:  # noqa: BLE001
+                    fetcher.failures.append((url, str(exc)))
+                    print("FAIL", url, exc)
+        if i % 25 == 0:
+            print(f"  {i} of {len(wanted)}", flush=True)
+    table = federal.attach(data, args.raw)
+    got = sum(1 for c in table.values() if c.get("fetched") and not c.get("problem"))
+    unread = [k for k, c in table.items() if c.get("problem")]
+    print(f"  federal text attached for {got} of {sum(1 for c in table.values() if federal.downloadable(c))} citations")
+    if unread:
+        print(f"  {len(unread)} downloaded page(s) could not be read, for example {unread[0]}. "
+              "Send data/raw/federal to Claude to adjust the reader.")
+    out.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    report_failures(fetcher)
+
+
 def cmd_build(args):
-    print("Step 3 of 3: building data/definitions.json from the saved pages", flush=True)
+    print("Step 3 of 4: building data/definitions.json from the saved pages", flush=True)
     data, report = build(args.raw)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -679,7 +737,7 @@ def cmd_build(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["index", "fetch", "build", "all"])
+    parser.add_argument("command", choices=["index", "fetch", "build", "federal", "all"])
     parser.add_argument("--raw", default=str(DEFAULT_RAW), help="folder for cached pages")
     parser.add_argument("--out", default=str(DEFAULT_OUT), help="output JSON path")
     parser.add_argument("--delay", type=float, default=1.5, help="seconds between requests")
@@ -692,6 +750,8 @@ def main():
         cmd_fetch(args)
     if args.command in ("build", "all"):
         cmd_build(args)
+    if args.command in ("federal", "all"):
+        cmd_federal(args)
 
 
 if __name__ == "__main__":
