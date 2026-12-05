@@ -1,0 +1,543 @@
+{
+ "_about": "Hand decisions applied by scripts/extract_definitions.py build. Made 2026-12-04 from the review of the 12/3 snapshot. scope: replaces a parsed scope (chapter, article, act, sections, or section); inferred=true means the section does not state its scope. not_definitions: left out of definition_sections. add_terms: terms the parser missed, taken from a numbered item or a paragraph (0-based). borrows: sections that adopt another act's definitions. reviewed: leftover numbered items checked and found not to be definitions. embedded: decisions for definitions made in passing.",
+ "scope": {
+  "25-1062": {
+   "chapter": "25",
+   "basis": "says 'this code' (Code of Civil Procedure, Chapter 25)",
+   "inferred": true
+  },
+  "25-1103": {
+   "chapter": "25",
+   "basis": "Chapter 25 is the Code of Civil Procedure; general procedure term",
+   "inferred": true
+  },
+  "25-1138": {
+   "chapter": "25",
+   "basis": "Chapter 25 is the Code of Civil Procedure; general procedure term",
+   "inferred": true
+  },
+  "25-1241": {
+   "chapter": "25",
+   "basis": "Chapter 25 is the Code of Civil Procedure; general procedure term",
+   "inferred": true
+  },
+  "25-1242": {
+   "chapter": "25",
+   "basis": "Chapter 25 is the Code of Civil Procedure; general procedure term",
+   "inferred": true
+  },
+  "25-1243": {
+   "chapter": "25",
+   "basis": "Chapter 25 is the Code of Civil Procedure; general procedure term",
+   "inferred": true
+  },
+  "25-520.02": {
+   "chapter": "25",
+   "basis": "Chapter 25 is the Code of Civil Procedure; general procedure term",
+   "inferred": true
+  },
+  "25-908": {
+   "chapter": "25",
+   "basis": "Chapter 25 is the Code of Civil Procedure; general procedure term",
+   "inferred": true
+  },
+  "25-914": {
+   "chapter": "25",
+   "basis": "Chapter 25 is the Code of Civil Procedure; general procedure term",
+   "inferred": true
+  },
+  "25-2226": {
+   "chapter": "25",
+   "basis": "says 'the words found in Chapter 25'"
+  },
+  "27-401": {
+   "chapter": "27",
+   "basis": "Nebraska Evidence Rules make up Chapter 27",
+   "inferred": true
+  },
+  "27-804": {
+   "chapter": "27",
+   "basis": "Nebraska Evidence Rules make up Chapter 27",
+   "inferred": true
+  },
+  "29-103": {
+   "chapter": "29",
+   "basis": "says 'in this code' (Code of Criminal Procedure, Chapter 29)"
+  },
+  "29-104": {
+   "chapter": "29",
+   "basis": "general criminal procedure term",
+   "inferred": true
+  },
+  "29-830": {
+   "chapter": "29",
+   "basis": "general criminal procedure term",
+   "inferred": true
+  },
+  "29-760": {
+   "act": "Agreement on Detainers",
+   "sections": [
+    [
+     "29-759",
+     "29-765"
+    ]
+   ],
+   "basis": "names the Agreement on Detainers (enacted in 29-759; sections 29-759 to 29-765)"
+  },
+  "28-1312": {
+   "section": true,
+   "basis": "defines the subject of this section only (an offense or a narrow rule)",
+   "inferred": true
+  },
+  "28-1318": {
+   "section": true,
+   "basis": "defines the subject of this section only (an offense or a narrow rule)",
+   "inferred": true
+  },
+  "60-6,212": {
+   "section": true,
+   "basis": "defines the subject of this section only (an offense or a narrow rule)",
+   "inferred": true
+  },
+  "60-6,214": {
+   "section": true,
+   "basis": "defines the subject of this section only (an offense or a narrow rule)",
+   "inferred": true
+  },
+  "52-1319": {
+   "section": true,
+   "basis": "defines a term for a federal law (Food Security Act of 1985) as applied in this section",
+   "inferred": true
+  },
+  "81-1117.04": {
+   "section": true,
+   "basis": "defines the subject of this section only (an offense or a narrow rule)",
+   "inferred": true
+  },
+  "37-1299": {
+   "act": "State Boat Act",
+   "basis": "section sits inside the State Boat Act",
+   "inferred": true
+  },
+  "38-906": {
+   "act": "Clinical Nurse Specialist Practice Act",
+   "basis": "section sits inside the Clinical Nurse Specialist Practice Act",
+   "inferred": true
+  },
+  "38-1115": {
+   "act": "Dentistry Practice Act",
+   "basis": "section sits inside the Dentistry Practice Act",
+   "inferred": true
+  },
+  "48-628.13": {
+   "act": "Employment Security Law",
+   "basis": "section sits inside the Employment Security Law",
+   "inferred": true
+  },
+  "48-1107.02": {
+   "act": "Nebraska Fair Employment Practice Act",
+   "basis": "section sits inside the Nebraska Fair Employment Practice Act",
+   "inferred": true
+  },
+  "52-129": {
+   "act": "Nebraska Construction Lien Act",
+   "basis": "section sits inside the Nebraska Construction Lien Act",
+   "inferred": true
+  },
+  "52-130": {
+   "act": "Nebraska Construction Lien Act",
+   "basis": "section sits inside the Nebraska Construction Lien Act",
+   "inferred": true
+  },
+  "54-853": {
+   "act": "Commercial Feed Act",
+   "basis": "section sits inside the Commercial Feed Act",
+   "inferred": true
+  },
+  "54-854": {
+   "act": "Commercial Feed Act",
+   "basis": "section sits inside the Commercial Feed Act",
+   "inferred": true
+  },
+  "55-448": {
+   "act": "Nebraska Code of Military Justice",
+   "basis": "section sits inside the Nebraska Code of Military Justice",
+   "inferred": true
+  },
+  "55-450": {
+   "act": "Nebraska Code of Military Justice",
+   "basis": "section sits inside the Nebraska Code of Military Justice",
+   "inferred": true
+  },
+  "64-205": {
+   "act": "Uniform Recognition of Acknowledgments Act",
+   "basis": "section sits inside the Uniform Recognition of Acknowledgments Act",
+   "inferred": true
+  },
+  "71-202": {
+   "act": "Barber Act",
+   "basis": "section sits inside the Barber Act",
+   "inferred": true
+  },
+  "77-27,189": {
+   "act": "Nebraska Advantage Rural Development Act",
+   "basis": "section sits inside the Nebraska Advantage Rural Development Act",
+   "inferred": true
+  },
+  "46-514": {
+   "act": "Reclamation Act",
+   "sections": [
+    [
+     "46-501",
+     "46-573"
+    ]
+   ],
+   "basis": "names the Reclamation Act (46-503: sections 46-501 to 46-573)"
+  },
+  "79-2202": {
+   "act": "Interstate Compact on Educational Opportunity for Military Children",
+   "sections": [
+    [
+     "79-2201",
+     "79-2206"
+    ]
+   ],
+   "basis": "names the compact (enacted in 79-2201; sections 79-2201 to 79-2206)"
+  },
+  "43-504": {
+   "article": "5",
+   "basis": "applied to its article: aid to dependent children, Chapter 43, article 5",
+   "inferred": true
+  },
+  "44-755": {
+   "article": "7",
+   "basis": "applied to its article: sickness and accident insurance, Chapter 44, article 7",
+   "inferred": true
+  },
+  "44-759": {
+   "article": "7",
+   "basis": "applied to its article: sickness and accident insurance, Chapter 44, article 7",
+   "inferred": true
+  },
+  "44-760": {
+   "article": "7",
+   "basis": "applied to its article: sickness and accident insurance, Chapter 44, article 7",
+   "inferred": true
+  },
+  "44-762": {
+   "article": "7",
+   "basis": "applied to its article: sickness and accident insurance, Chapter 44, article 7",
+   "inferred": true
+  },
+  "46-635": {
+   "article": "6",
+   "basis": "applied to its article: ground water, Chapter 46, article 6",
+   "inferred": true
+  },
+  "48-218": {
+   "article": "2",
+   "basis": "applied to its article: labor, Chapter 48, article 2",
+   "inferred": true
+  },
+  "52-402": {
+   "article": "4",
+   "basis": "applied to its article: Chapter 52, article 4",
+   "inferred": true
+  },
+  "70-604.02": {
+   "article": "6",
+   "basis": "applied to its article: Chapter 70, article 6, whose definitions section is 70-601",
+   "inferred": true
+  },
+  "71-4001": {
+   "article": "40",
+   "basis": "applied to its article: blood and tissue transactions, Chapter 71, article 40",
+   "inferred": true
+  },
+  "76-111": {
+   "article": "1",
+   "basis": "applied to its article: Chapter 76, article 1",
+   "inferred": true
+  },
+  "77-3446": {
+   "article": "34",
+   "basis": "applied to its article: Chapter 77, article 34",
+   "inferred": true
+  },
+  "31-202": {
+   "chapter": "31",
+   "basis": "water term used across Chapter 31",
+   "inferred": true
+  },
+  "34-115": {
+   "chapter": "34",
+   "basis": "fence term used across Chapter 34",
+   "inferred": true
+  },
+  "79-1035.03": {
+   "chapter": "79",
+   "basis": "school lands term used across Chapter 79",
+   "inferred": true
+  },
+  "79-2101": {
+   "chapter": "79",
+   "basis": "learning community term used across Chapter 79",
+   "inferred": true
+  }
+ },
+ "not_definitions": {
+  "13-2038": "directs the council to define terms by rule; no definitions in the statute",
+  "18-1720": "lets cities define nuisances by ordinance; no definitions in the statute",
+  "27-505": "not a definitions section: the title mentions a definition but the text is a rule or procedure",
+  "44-6503": "rule that pet insurers use the terms defined in 44-6504; the definitions are in 44-6504",
+  "52-118.02": "not a definitions section: the title mentions a definition but the text is a rule or procedure",
+  "69-206": "not a definitions section: the title mentions a definition but the text is a rule or procedure",
+  "71-617.02": "not a definitions section: the title mentions a definition but the text is a rule or procedure",
+  "71-1562": "not a definitions section: the title mentions a definition but the text is a rule or procedure",
+  "71-4901": "not a definitions section: the title mentions a definition but the text is a rule or procedure"
+ },
+ "add_terms": {
+  "8-2742": [
+   {
+    "number": 14,
+    "term": "Uniting and Strengthening America by Providing Appropriate Tools Required to Intercept and Obstruct Terrorism Act of 2001"
+   }
+  ],
+  "24-701": [
+   {
+    "number": 8,
+    "term": "Final average compensation"
+   }
+  ],
+  "25-21,291": [
+   {
+    "number": 2,
+    "term": "Aid or assist another with the creation, distribution, or active acquisition of child sexual abuse material"
+   }
+  ],
+  "27-1001": [
+   {
+    "number": 4,
+    "term": "Duplicate"
+   }
+  ],
+  "28-1241": [
+   {
+    "number": 1,
+    "term": "1.3G explosives"
+   },
+   {
+    "number": 2,
+    "term": "1.4G explosives"
+   }
+  ],
+  "30-2209": [
+   {
+    "number": 21,
+    "term": "Interested person"
+   }
+  ],
+  "35-1303": [
+   {
+    "number": 5,
+    "term": "City of the first class, city of the second class, village, rural fire protection district, and suburban fire protection district"
+   }
+  ],
+  "44-4803": [
+   {
+    "number": 8,
+    "term": "Fair consideration"
+   }
+  ],
+  "48-1102": [
+   {
+    "number": 18,
+    "term": "Individual who is pregnant, who has given birth, or who has a related medical condition"
+   }
+  ],
+  "48-3602": [
+   {
+    "number": 3,
+    "term": "Compensation for the use of a student-athlete's name, image, or likeness rights or athletic reputation"
+   }
+  ],
+  "55-104": [
+   {
+    "number": 3,
+    "term": "In the service of the United States"
+   }
+  ],
+  "57-1603": [
+   {
+    "number": 1,
+    "term": "Applicable underground injection control program"
+   }
+  ],
+  "77-907": [
+   {
+    "number": 1,
+    "term": "Domestic, foreign, and alien insurance companies"
+   }
+  ],
+  "77-3902": [
+   {
+    "number": 2,
+    "term": "Tax, taxes, fee, or tax program"
+   }
+  ],
+  "87-128": [
+   {
+    "number": 5,
+    "term": "Person"
+   }
+  ],
+  "25-21,200": [
+   {
+    "paragraph": 1,
+    "term": "Surrogate parenthood contract"
+   }
+  ],
+  "28-1312": [
+   {
+    "paragraph": 0,
+    "term": "Police radio set"
+   }
+  ],
+  "60-6,197.02": [
+   {
+    "paragraph": 1,
+    "term": "Prior conviction"
+   }
+  ],
+  "77-120": [
+   {
+    "paragraph": 0,
+    "term": "Net book value of property for taxation"
+   }
+  ],
+  "77-2014": [
+   {
+    "paragraph": 1,
+    "term": "Proper county"
+   }
+  ],
+  "77-2109": [
+   {
+    "paragraph": 0,
+    "term": "Persons interested in the estate or transfer"
+   }
+  ],
+  "77-4004.02": [
+   {
+    "paragraph": 0,
+    "term": "Remote retail sale of covered tobacco products"
+   }
+  ],
+  "85-605": [
+   {
+    "paragraph": 0,
+    "term": "Dismissal"
+   }
+  ],
+  "3-222": [
+   {
+    "paragraph": 0,
+    "term": "Municipality"
+   }
+  ],
+  "14-365.11": [
+   {
+    "paragraph": 0,
+    "term": "Sewage system, sewerage system, and disposal plant or plants"
+   }
+  ],
+  "18-510": [
+   {
+    "paragraph": 0,
+    "term": "Sewage system, sewerage system, and disposal plant or plants"
+   }
+  ],
+  "19-2303": [
+   {
+    "paragraph": 0,
+    "term": "Proceeds"
+   }
+  ],
+  "25-21,180": [
+   {
+    "paragraph": 0,
+    "term": "Product liability action"
+   }
+  ],
+  "25-2226": [
+   {
+    "paragraph": 0,
+    "term": "Complainant"
+   },
+   {
+    "paragraph": 0,
+    "term": "Bill"
+   },
+   {
+    "paragraph": 0,
+    "term": "Suit"
+   },
+   {
+    "paragraph": 0,
+    "term": "Decree"
+   }
+  ],
+  "29-3301": [
+   {
+    "paragraph": 0,
+    "term": "Physical characteristics or identification procedures"
+   }
+  ],
+  "46-638": [
+   {
+    "paragraph": 1,
+    "term": "Public water supplier"
+   }
+  ],
+  "81-8,262": [
+   {
+    "paragraph": 0,
+    "term": "Commission"
+   }
+  ]
+ },
+ "borrows": {
+  "43-3502": "sections 43-245 and 43-403",
+  "77-4904": "Nebraska Revenue Act of 1967",
+  "77-5504": "Nebraska Revenue Act of 1967",
+  "77-6527": "Nebraska Revenue Act of 1967",
+  "77-6903": "Nebraska Revenue Act of 1967",
+  "77-6504": "Nebraska Revenue Act of 1967 and ImagiNE Nebraska Act",
+  "77-6547": "Nebraska Revenue Act of 1967 and ImagiNE Nebraska Act",
+  "77-5704": "Chapter 77, article 27",
+  "77-6804": "Chapter 77, article 27, except as defined in the ImagiNE Nebraska Act",
+  "86-203": "Nebraska Telecommunications Regulation Act",
+  "58-503": "Interlocal Cooperation Act (terms not otherwise defined)",
+  "77-27,187.01": "Nebraska Revenue Act of 1967",
+  "77-4103": "Chapter 77, article 27",
+  "77-5403": "Nebraska Revenue Act of 1967"
+ },
+ "reviewed": {
+  "18-2705": "remaining numbered items checked by hand: rules, conditions or lists, not definitions",
+  "27-503": "remaining numbered items checked by hand: rules, conditions or lists, not definitions",
+  "38-2211": "remaining numbered items checked by hand: rules, conditions or lists, not definitions",
+  "38-2847": "remaining numbered items checked by hand: rules, conditions or lists, not definitions",
+  "43-504": "remaining numbered items checked by hand: rules, conditions or lists, not definitions",
+  "48-1107.02": "remaining numbered items checked by hand: rules, conditions or lists, not definitions",
+  "60-6,355": "remaining numbered items checked by hand: rules, conditions or lists, not definitions",
+  "60-308": "remaining numbered items checked by hand: rules, conditions or lists, not definitions",
+  "60-640": "remaining numbered items checked by hand: rules, conditions or lists, not definitions",
+  "77-2701.16": "remaining numbered items checked by hand: rules, conditions or lists, not definitions",
+  "77-5715": "remaining numbered items checked by hand: rules, conditions or lists, not definitions",
+  "79-530": "remaining numbered items checked by hand: rules, conditions or lists, not definitions"
+ },
+ "embedded": {
+  "drop": {},
+  "terms": {}
+ }
+}

@@ -134,6 +134,12 @@ Range, article and chapter-wide scopes; cross-reference definitions ("has the sa
 
 - **Ranges follow index order** (2026-12-04). 44-32,100 comes after 44-3299. Pointer ranges ("definitions found in sections 44-3294 to 44-32,114") are checked against the chapter index order, not by plain numeric sorting, which wrongly left 21 sections unscoped.
 
+- **Hand decisions live in `data/overrides.json`** (2026-12-04). The build applies them every run: `scope` (chapter, article, act or sections; `inferred: true` when the section states no scope), `not_definitions` (left out), `add_terms` (terms the parser missed, from a numbered item or a paragraph), `borrows` (sections that adopt another act's definitions), `reviewed` (leftover items checked and found not to be definitions) and `embedded`. Overrides that no longer apply are listed at the top of the build report. Sections inferred this way carry `scope.inferred` so the page can say "scope not stated in the section".
+
+- **Stand-alone "X, defined." sections** (decided 2026-12-04, owner approved the rule): inside one act → that act; "this code" → the chapter's procedure code; names an act missing from the act table → that act, ranges by hand; offenses and narrow rules → the section only; otherwise the article or chapter, marked inferred.
+
+- **Only definition-like leftovers are review items** (2026-12-04). Numbered items with no definition wording (penalties, procedure, "Nothing in this section ...") stay in `unparsed_items` for reference but are not flagged.
+
 ## Open decisions
 
-- **Scope of stand-alone "X, defined." sections** (55 in the 12/4 build, after the article and ordering fixes). They are mostly civil procedure (Chapter 25), evidence (27), criminal procedure (29) and insurance (44), not mostly criminal law. Proposed: (1) inside exactly one act's range (16): use that act, marked inferred; (2) "this code" (4): Chapter 25 and 29 mean their procedure code, so chapter-wide; Chapter 55 means the Nebraska Code of Military Justice; (3) names an act missing from the act table (4): add the act by hand; (4) no scope words and no act (31): chapter-wide, marked "scope not stated in the section". Being settled through the review sheet, which becomes `data/overrides.json`.
+- None at the moment.
