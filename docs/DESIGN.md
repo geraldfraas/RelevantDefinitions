@@ -140,6 +140,8 @@ Range, article and chapter-wide scopes; cross-reference definitions ("has the sa
 
 - **Only definition-like leftovers are review items** (2026-12-04). Numbered items with no definition wording (penalties, procedure, "Nothing in this section ...") stay in `unparsed_items` for reference but are not flagged.
 
+- **Federal law cited in definitions** (2026-12-05). `scripts/federal.py` finds U.S. Code, Internal Revenue Code, Code of Federal Regulations, Public Law and named federal act citations in each term's text. Each term gets `federal: [keys]`; `data.federal` holds one entry per citation with its link, the Nebraska "as such section existed on" dates (`as_of_dates`), the sections that use it, and, once downloaded, the cited text (only the cited subsection when one is given, capped at 6,000 characters). U.S. Code pages come from uscode.house.gov and CFR from the eCFR versioner API; both are current federal text, so where Nebraska freezes an earlier version the page should say so. Named acts ("section 1905 of the Social Security Act") are listed without text; mapping act sections to U.S. Code sections needs a table and is not done.
+
 ## Open decisions
 
 - None at the moment.
