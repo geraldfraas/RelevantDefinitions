@@ -7,7 +7,7 @@
 - First current section: 1-105 Act, how cited. [current]
 - Last current section: 90-564 Legislative Council; Legislative Services. [current]
 - Chapters read from full-text pages: 90 of 90
-- Sections on the full-text pages: 55676 (current sections with text, including single-section pages: 35860)
+- Sections on the full-text pages: 55677 (current sections with text, including single-section pages: 35860)
 - Latest Effective Date shown on the pages: July 18, 2026
 - Candidate definitions sections: 5375 (found by opening words, not title: 4 listed)
 - Acts with a citation section: 928
@@ -19,7 +19,6 @@
 
 ## Chapter page checks
 
-- Current sections in the index but not found on their chapter page: 1: 38-507
 - Sections whose Operative Date is still ahead (shown with a 'Takes effect' note): 13-2610 (January 1, 2027), 26-201 (January 1, 2027), 26-202 (January 1, 2027), 26-203 (January 1, 2027), 26-204 (January 1, 2027), 26-205 (January 1, 2027), 26-206 (January 1, 2027), 26-207 (January 1, 2027), 28-358.01 (January 1, 2027), 29-4315 (January 1, 2027), 32-915.03 (January 1, 2027), 32-957 (January 1, 2027), 32-1002.01 (January 1, 2027), 38-404 (January 1, 2027), 38-409 (January 1, 2027), 38-2001 (August 1, 2027), 38-2002 (August 1, 2027), 38-2065 (August 1, 2027), 38-2066 (August 1, 2027), 38-2067 (August 1, 2027), 38-2068 (August 1, 2027), 38-2069 (August 1, 2027), 38-2070 (August 1, 2027), 38-2071 (August 1, 2027), 38-2101 (January 1, 2027), 38-2122.01 (January 1, 2027), 38-2123 (January 1, 2027), 38-3208 (January 1, 2027), 38-5101 (January 1, 2027), 38-5201 (January 1, 2027), 42-927 (January 1, 2027), 48-621 (December 31, 2026), 48-3004 (December 31, 2026), 48-3008 (December 31, 2026), 48-4101 (July 1, 2027), 48-4102 (July 1, 2027), 48-4103 (July 1, 2027), 48-4104 (July 1, 2027), 48-4105 (July 1, 2027), 48-4106 (July 1, 2027)
 
 ## Found by opening words, not by title (spot-check these)

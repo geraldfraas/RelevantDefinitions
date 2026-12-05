@@ -634,3 +634,13 @@ class Overrides(unittest.TestCase):
     def test_overrides_file_is_valid(self):
         data = ed.load_overrides(ed.DEFAULT_OVERRIDES)
         self.assertTrue(set(data) <= {"scope", "not_definitions", "add_terms", "borrows", "reviewed", "embedded"})
+
+
+class Corpus(unittest.TestCase):
+    def test_source_and_text_from_real_chapter_page(self):
+        import build_corpus
+        page = (FIX / "full" / "real_chap_48.html").read_bytes()
+        extras = build_corpus.extras_by_section(page, "48")
+        self.assertTrue(extras["48-101"]["source"].startswith("Laws 1913, c. 198"))
+        self.assertIn("38-507", [p["section"] for p in nelaws.parse_full_chapter(
+            '<strong>38-507 .\n Practice of audiology, defined.</strong><p>Practice of audiology means x.</p>', "38")])

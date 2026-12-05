@@ -8,3 +8,4 @@ data/raw/
 # output of the one-off scripts/fetch_samples.py helper (the samples are already in tests/fixtures)
 scripts/statute_samples/
 scripts/statute_samples.zip
+dist/

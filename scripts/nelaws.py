@@ -99,7 +99,7 @@ def parse_section_page(page_html):
 # paragraphs, then Source (with any Effective/Operative Date), Cross References
 # and Annotations blocks, which are never part of the body.
 _FULL_HEADING_RE = re.compile(
-    rf"<(strong|b)\b[^>]*>\s*(?P<section>{SECTION})\.\s*(?P<title>.*?)</\1>", re.S | re.I
+    rf"<(strong|b)\b[^>]*>\s*(?P<section>{SECTION})\s?\.\s*(?P<title>.*?)</\1>", re.S | re.I
 )
 _FULL_STOP_RE = re.compile(
     r'<div[^>]*class="[^"]*\b(?:source|anno|cross)\b'

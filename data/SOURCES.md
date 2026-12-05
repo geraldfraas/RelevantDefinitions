@@ -43,3 +43,13 @@ A section whose title also names other topics ("Conspiracy, defined; penalty") a
 with a definition and states no scope is not published as a definitions section. It is kept in
 `embedded_definitions` (section, title, chapter, terms) and listed in the build report, so the page can still
 show it as "also defined in" if wanted.
+
+
+## Full-statute copy (scripts/build_corpus.py)
+
+`python scripts/build_corpus.py --raw data/raw --date 2026-12-03` turns the saved full-text chapter pages into two files in `dist/` (not committed; too large for the repo):
+
+- `nebraska-revised-statutes-<date>.html`: one page with a table of contents, every chapter and section in index order, each section's text, Source line, Effective and Operative Dates, and cross references. Repealed and transferred sections appear as title-only entries. Annotations (case notes) are left out.
+- `nebraska-revised-statutes-<date>.jsonl`: one JSON record per section with `section, chapter, chapter_name, title, status, text, effective_date, operative_date, source, cross_references, url, snapshot`, plus `note` for current sections whose title is the whole entry ("Expiration of act", "Unconstitutional").
+
+The 12/3 snapshot: 90 chapters, 55,677 sections (35,948 current, 35,860 with text; 15,229 repealed; 4,487 transferred). Unofficial; the official text is at nebraskalegislature.gov.
