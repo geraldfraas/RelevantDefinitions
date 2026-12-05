@@ -667,7 +667,7 @@ class Federal(unittest.TestCase):
 
     def test_named_act_and_links(self):
         c = self.f.find_citations("as defined in section 1905(l)(2)(B) of the federal Social Security Act, 42 U.S.C. 1396d(l)(2)(B)")
-        self.assertEqual([x["kind"] for x in c], ["usc", "act"])
+        self.assertEqual([x["kind"] for x in c], ["usc"])  # the act cite maps to the same U.S. Code section
         self.assertIn("granuleid:USC-prelim-title42-section1396d", c[0]["url"])
         cfr = self.f.find_citations("47 C.F.R. 20.3")[0]
         self.assertEqual((cfr["url"], self.f.ecfr_query(cfr)), ("https://www.ecfr.gov/current/title-47/section-20.3", "part=20&section=20.3"))
@@ -706,3 +706,19 @@ class Federal(unittest.TestCase):
             self.assertEqual(entry["text"], {"(d)": "(d) Definitions. D."})
             self.assertEqual(entry["as_of_dates"], ["January 1, 2022"])
             self.assertEqual(data["definition_sections"][0]["terms"][0]["federal"], ["usc:26:221"])
+
+
+class FederalActTable(unittest.TestCase):
+    def test_social_security_sections_map_to_usc(self):
+        import federal
+        c = federal.find_citations("as defined in section 1882(g)(1) of the Social Security Act, as such section existed on January 1, 2003")
+        self.assertEqual([(x["key"], x["subsection"], x["as_of"]) for x in c], [("usc:42:1395ss", "(g)(1)", "January 1, 2003")])
+        self.assertTrue(federal.downloadable(c[0]))
+        t = federal.find_citations("services under Title XIX of the federal Social Security Act")
+        self.assertEqual((t[0]["key"], t[0]["cite"]), ("usc:42:1396+", "42 U.S.C. 1396 et seq. (Title XIX of the Social Security Act)"))
+        self.assertFalse(federal.downloadable(t[0]))
+
+    def test_same_section_cited_two_ways_is_one_citation(self):
+        import federal
+        c = federal.find_citations("as defined in section 1905(l)(2)(B) of the federal Social Security Act, 42 U.S.C. 1396d(l)(2)(B)")
+        self.assertEqual([x["key"] for x in c], ["usc:42:1396d"])

@@ -46,6 +46,50 @@ _AS_OF_RE = re.compile(
     r"as\s+(?:such\s+)?(?:\w+\s+){0,4}(?:existed|in\s+effect)\s+(?:on|as\s+of)\s+(?P<date>[A-Z][a-z]+\s+\d{1,2},\s+\d{4})")
 
 
+# Named federal acts cited by section (or title) -> U.S. Code (title, section). "+" marks a whole title or part
+# ("and following"): linked, not downloaded. Checked against the SSA compilation and uscode.house.gov, 2026-12-05.
+ACT_TO_USC = {
+    ("Social Security Act", "904"): ("42", "1104"),
+    ("Social Security Act", "1152"): ("42", "1320c-1"),
+    ("Social Security Act", "1861"): ("42", "1395x"),
+    ("Social Security Act", "1876"): ("42", "1395mm"),
+    ("Social Security Act", "1882"): ("42", "1395ss"),
+    ("Social Security Act", "1902"): ("42", "1396a"),
+    ("Social Security Act", "1905"): ("42", "1396d"),
+    ("Social Security Act", "1915"): ("42", "1396n"),
+    ("Social Security Act", "1917"): ("42", "1396p"),
+    ("Social Security Act", "1924"): ("42", "1396r-5"),
+    ("Social Security Act", "III"): ("42", "501+"),
+    ("Social Security Act", "IV-D"): ("42", "651+"),
+    ("Social Security Act", "XVIII"): ("42", "1395+"),
+    ("Social Security Act", "XIX"): ("42", "1396+"),
+    ("Social Security Act", "XXI"): ("42", "1397aa+"),
+    ("Social Security Act", "A"): ("42", "1395c+"),   # Part A of Title XVIII
+    ("Social Security Act", "B"): ("42", "1395j+"),   # Part B of Title XVIII
+    ("Agricultural Marketing Act", "15"): ("12", "1141j"),
+    ("Agriculture Improvement Act of 2018", "10113"): ("7", "1639o+"),
+    ("Atomic Energy Act of 1954", "51"): ("42", "2071"),
+    ("Clean Air Act", "111"): ("42", "7411"),
+    ("Clean Water Act", "402"): ("33", "1342"),
+    ("Food Security Act of 1985", "1324"): ("7", "1631"),
+    ("Higher Education Act of 1965", "IV"): ("20", "1070+"),
+    ("Indian Health Care Improvement Act", "V"): ("25", "1651+"),
+    ("National Labor Relations Act", "9"): ("29", "159"),
+    ("Older Americans Act of 1965", "305"): ("42", "3025"),
+    ("Richard B. Russell National School Lunch Act", "11"): ("42", "1759a"),
+}
+
+
+def _act_to_usc(act, where):
+    base = re.match(r"[0-9]+[a-z]?|[IVXL]+(?:-[A-Z])?|[A-Z]", where).group(0)
+    hit = ACT_TO_USC.get((act, base))
+    if not hit:
+        return None
+    title, section = hit
+    whole = section.endswith("+")
+    return title, section.rstrip("+"), where[len(base):] or None, whole
+
+
 def _as_of(text, end):
     m = _AS_OF_RE.search(text, end, end + 140)
     return m.group("date") if m else None
@@ -95,9 +139,18 @@ def find_citations(text):
                          r"Rehabilitation|Americans with Disabilities|Indian|National|Agricultur|Consolidated|Omnibus|Tax",
                          act) and "federal" not in text[max(0, m.start() - 10): m.end()].lower():
             continue
+        label = f"{m.group(0).split(' of the ')[0]} of the {act}"
+        mapped = _act_to_usc(act, m.group("where"))
+        if mapped:
+            title, section, sub, whole = mapped
+            add({"kind": "usc", "key": f"usc:{title}:{section}" + ("+" if whole else ""), "title": title, "section": section,
+                 "subsection": None if whole else sub, "and_following": whole, "range_only": whole, "via": act,
+                 "cite": f"{title} U.S.C. {section}{'' if whole else (sub or '')}{' et seq.' if whole else ''} ({label})",
+                 "url": USC_URL.format(title=title, section=section), "as_of": _as_of(text, m.end()),
+                 "raw": m.group(0)})
+            continue
         add({"kind": "act", "key": f"act:{act}:{m.group('where')}", "act": act, "where": m.group("where"),
-             "cite": f"{m.group(0).split(' of the ')[0]} of the {act}", "as_of": _as_of(text, m.end()),
-             "raw": m.group(0)})
+             "cite": label, "as_of": _as_of(text, m.end()), "raw": m.group(0)})
     for m in _USC_TITLE_RE.finditer(text):
         t = m.group("title")
         add({"kind": "usc_title", "key": f"usctitle:{t}", "title": t, "cite": f"Title {t} of the United States Code",
@@ -121,7 +174,7 @@ def cfr_path(raw, key):
 
 
 def downloadable(cite):
-    return cite["kind"] in ("usc", "cfr")
+    return cite["kind"] in ("usc", "cfr") and not cite.get("range_only")
 
 
 def ecfr_query(cite):
