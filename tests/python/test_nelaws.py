@@ -403,8 +403,7 @@ class ScopeFixes(unittest.TestCase):
         s = self.scope("For purposes of Chapter 39, unless the context otherwise requires: (1) Alley means a way.")
         self.assertEqual((s["type"], s["chapter"]), ("chapter", "39"))
         s = self.scope("As used in Chapter 70, article 8, unless the context otherwise requires: (1) Board means x.")
-        self.assertEqual(s["type"], "unparsed")
-        self.assertIn("Chapter 70, article 8", s["notes"][0])
+        self.assertEqual((s["type"], s["chapter"], s["article"]), ("article", "70", "8"))
 
     def test_children_inherit_sections_scope(self):
         pages = {
@@ -513,3 +512,66 @@ class OperativeDates(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CommaNumberedRanges(unittest.TestCase):
+    """44-32,100 follows 44-3299 in the chapter index; pointer ranges must use that order."""
+
+    def test_pointer_reaches_comma_numbered_sections(self):
+        order = nelaws.SectionOrder({"44": [{"section": s} for s in
+                                            ["44-3292", "44-3293", "44-3294", "44-3299", "44-32,100", "44-32,114", "44-32,115", "44-330"]]})
+        scopes = {
+            "44-3293": {"type": "pointer", "points_to": [["44-3294", "44-32,114"]], "ranges": [["44-3292", "44-32,180"]],
+                        "act_name": "Health Maintenance Organization Act", "applies_as": "act", "notes": []},
+            "44-32,100": {"type": "unparsed", "notes": ["no recognizable scope phrase"]},
+            "44-32,115": {"type": "unparsed", "notes": []},
+            "44-330": {"type": "unparsed", "notes": []},
+        }
+        nelaws.inherit_pointer_scopes({}, scopes, order)
+        self.assertEqual(scopes["44-32,100"]["type"], "act")
+        self.assertEqual(scopes["44-32,100"]["resolution"], "pointer:44-3293")
+        self.assertEqual(scopes["44-32,115"]["type"], "unparsed")
+        self.assertEqual(scopes["44-330"]["type"], "unparsed")
+
+
+
+class ArticleScopes(unittest.TestCase):
+    def test_article_of(self):
+        self.assertEqual(nelaws.article_of("70-601"), "6")
+        self.assertEqual(nelaws.article_of("2-3202"), "32")
+        self.assertEqual(nelaws.article_of("44-32,100"), "32")
+        self.assertEqual(nelaws.article_of("60-6,212"), "6")
+        self.assertEqual(nelaws.article_of("70-604.02"), "6")
+        self.assertEqual(nelaws.article_of("28-1101"), "11")
+
+    def _scope(self, section, text):
+        return nelaws.parse_scope({"section": section, "paragraphs": [text]}, {})
+
+    def test_this_article_and_numbered_article(self):
+        order = nelaws.SectionOrder({"70": [{"section": s} for s in
+                                            ["70-501", "70-601", "70-604.02", "70-6,101", "70-701"]]})
+        scopes = {
+            "70-601": self._scope("70-601", "For purposes of Chapter 70, article 6, unless the context otherwise requires: (1) District means a district."),
+            "70-604.02": self._scope("70-604.02", "As used in this article, operating area means the area."),
+        }
+        self.assertEqual(scopes["70-601"]["type"], "article")
+        nelaws.resolve_articles(scopes, order)
+        for s in scopes.values():
+            self.assertEqual(s["type"], "sections")
+            self.assertEqual(s["ranges"], [["70-601", "70-6,101"]])
+            self.assertEqual(s["resolution"], "article")
+
+    def test_where_appearing_in(self):
+        s = self._scope("29-729", "Where appearing in sections 29-729 to 29-758, the term Governor includes any person.")
+        self.assertEqual(s["ranges"], [["29-729", "29-758"]])
+
+    def test_also_referred_to_as(self):
+        page = {"section": "77-3101", "paragraphs": [
+            "Sections 77-3101 to 77-3120 shall be known and may be cited as the Creating High Impact Economic "
+            "Futures Act and may also be referred to as the CHIEF Act."]}
+        table = nelaws.build_act_table([page])
+        self.assertIn("creating high impact economic futures act", table)
+
+    def test_borrowed_meaning_is_not_the_scope(self):
+        s = self._scope("77-5704", "Any term shall have the same meaning as used in Chapter 77, article 27.")
+        self.assertNotEqual(s["type"], "article")
