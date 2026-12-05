@@ -99,7 +99,7 @@ def parse_section_page(page_html):
 # paragraphs, then Source (with any Effective/Operative Date), Cross References
 # and Annotations blocks, which are never part of the body.
 _FULL_HEADING_RE = re.compile(
-    rf"<(strong|b)\b[^>]*>\s*(?P<section>{SECTION})\.\s*(?P<title>.*?)</\1>", re.S | re.I
+    rf"<(strong|b)\b[^>]*>\s*(?P<section>{SECTION})\s?\.\s*(?P<title>.*?)</\1>", re.S | re.I
 )
 _FULL_STOP_RE = re.compile(
     r'<div[^>]*class="[^"]*\b(?:source|anno|cross)\b'
@@ -351,7 +351,7 @@ def norm_act_name(name):
 
 _NAME_END = r"\s*\.?[\"”]?\s*(?:$|(?<=[.\"”])\s+(?=[A-Z(]))"  # end of paragraph, or end of sentence
 _CITED_AS_RE = re.compile(
-    r"(?:^|\.\s+)(?P<lead>.*?)\bshall\s+be\s+known\s+(?:and\s+(?:may\s+be\s+)?cited\s+)?as\s+the\s+"
+    r"(?:^|\.\s+)(?P<lead>.*?)\b(?:shall|may)\s+be\s+known\s+(?:and\s+(?:(?:may|shall)\s+)?(?:be\s+)?cited\s+)?as\s+(?:the\s+)?"
     rf"(?P<name>[^.]+?){_NAME_END}|"
     rf"(?P<lead2>.*?)\bmay\s+be\s+cited\s+as\s+the\s+(?P<name2>[^.]+?){_NAME_END}",
     re.S,
@@ -623,7 +623,7 @@ _VERB_RE = re.compile(
     r"has\s+the\s+same\s+meaning|have\s+the\s+same\s+meaning|has\s+the\s+meaning|"
     r"(?:has|shall\s+have)\s+the\s+definitions?\s+(?:found|given|provided|set\s+out)\s+in|has\s+the\s+following\s+meaning|denotes|shall\s+have\s+the\s+meaning|is\s+(?:as\s+)?defined\s+in|"
     r"are\s+(?:as\s+)?defined\s+in|"
-    r"shall\s+signify|signif(?:y|ies)|means|includes|include|refers\s+to|is\s+defined\s+as|are\s+defined\s+as|"
+    r"shall\s+signify|signif(?:y|ies)|(?:shall\s+)?consists?\s+of|means|includes|include|refers\s+to|is\s+defined\s+as|are\s+defined\s+as|"
     r"mean)\b"  # plural "Successors mean ..."; lowercase only, so "Mean sea level means" still works
 )
 _CUT_RE = re.compile(
@@ -638,16 +638,56 @@ _CROSS_RE = re.compile(
     r"(?:is|are) (?:as )?defined in )(?:section|sections)\s+(" + SECTION + ")", re.I)
 
 
+_IS_A_RE = re.compile(
+    r"^(?:An?|The)\s+(?P<term>[a-z][a-z\-]*(?:\s+[a-z][a-z\-]*){0,5})\s+(?P<verb>(?:is|are)\s+(?:an?|the|one|any|those|that)\b)")
+_LEADIN_TERM_RE = re.compile(r"^(?!(?:The|An?) [a-z])(?P<term>[A-Z][A-Za-z\-’' ]{1,80}?):\s*$")
+_NOT_A_TERM_RE = re.compile(
+    r"\b(?:is|are|was|were|shall|may|must|has|have|had|commits?|includes?|following|there|these|this|that|which|who|if|when|finds|declares)\b",
+    re.I)
+_LETTER_RE = re.compile(r"^\(([a-z])\)\s+(.*)$", re.S)
+
+
+def looks_definitional(text):
+    """True if an unparsed item reads like a definition rather than a rule or penalty."""
+    return bool(_VERB_RE.search(text[:200]) or _IS_A_RE.match(text) or _LEADIN_TERM_RE.match(text))
+
+
+def _lettered_terms(paragraphs, number):
+    """Terms from '(a) Client is ...', '(b) Lawyer means ...' paragraphs under a lead-in."""
+    out = []
+    for i, para in enumerate(paragraphs):
+        m = _LETTER_RE.match(para)
+        if not m:
+            continue
+        parsed = _term_from_item(m.group(2))
+        if parsed:
+            out.append({"term": parsed[0], "number": number, "letter": m.group(1), "text": para})
+    return out
+
+
+_SCOPE_LEADIN_RE = re.compile(
+    r"^(?:As used in|For (?:the )?purposes? of|When used in|In|Unless)\b.{0,250}[:,]\s*$", re.I | re.S)
+
+
 def _term_from_item(first_line):
     """Split '(n) Term shall mean ...' into (term, remainder) or None."""
     first_line = re.sub(r"^\([a-z]\)\s*", "", first_line)  # "(a) Term means" from "(4)(a) Term means"
     # "For purposes of sections 8-701 to 8-709, banking institution means ..." -> "banking institution means ..."
     first_line = re.sub(
-        r"^(?:As used in|As used throughout|For (?:the )?purposes? of|When used in|In)\b[^:;]{0,250}?,\s*"
-        r"(?:unless the context otherwise requires,\s*)?(?=(?:the\s+(?:term|terms|word|words|phrase)\s+)?[\"“]?[A-Za-z][^,]{0,90}?\s+(?:means|shall mean|mean|includes|shall include|has the|is defined)\b)",
+        r"^(?:As used in|As used throughout|For (?:the )?purposes? of|When used in|In)\b[^:;]{0,250}?[,:]\s*"
+        r"(?:unless the context otherwise requires[,:]\s*)?(?=(?:the\s+(?:term|terms|word|words|phrase)\s+)?[\"“]?[A-Za-z][^,]{0,90}?\s+(?:means|shall mean|mean|includes|shall include|has the|is defined)\b)",
         "", first_line)
     verb = _VERB_RE.search(first_line)
     if not verb:
+        # "A ward is a person for whom ..." (only the article-noun-is-a pattern, so rules don't match)
+        isa = _IS_A_RE.match(first_line)
+        if isa and not re.search(r"\b(?:that|which|who)\b", isa.group("term")):
+            return isa.group("term"), first_line[isa.start("verb"):]
+        # "Foreign support agreement:" followed by lettered sub-items
+        lead = _LEADIN_TERM_RE.match(first_line)
+        if (lead and not _INTRO_RE.match(first_line) and len(lead.group("term").split()) <= 6
+                and not _NOT_A_TERM_RE.search(lead.group("term"))):
+            return lead.group("term"), first_line
         return None
     term = first_line[: verb.start()].strip()
     term = re.split(r"(?<=[a-z0-9)])\.\s+(?=[A-Z])", term)[-1]  # "This subsection applies until ... . Term"
@@ -659,6 +699,12 @@ def _term_from_item(first_line):
     if (term in ("As", "In", "This") or term.endswith(",") or re.search(r"\bshall\b", term)
             or term.lower().startswith(("any term", "for purposes", "as used", "any person who"))):
         return None
+    term = re.sub(r",\s+which$", "", term)  # "Buyer's agent, which"
+    if re.search(r"\b(?:commits?|finds|declares)\b", term):
+        return None  # "A person commits the offense of ...", a rule rather than a term
+    term = re.sub(r"^(?:The|An?) (?=[A-Z])", "", term)  # "The University Trust Fund"
+    if "consist" in verb.group(0):
+        term = re.sub(r"^An? (?=[a-z])", "", term)  # "An insurance holding company system shall consist of"
     if term.lower().startswith(("the term ", "term ")):
         term = re.sub(r"^(the )?terms? ", "", term, flags=re.I)
     return term, first_line[verb.start():]
@@ -671,6 +717,20 @@ def extract_definitions(page):
     """
     paragraphs = page["paragraphs"]
     title = page["title"]
+    # A whole list run into one paragraph: "As used in ..., unless ...: (1) Corporation means ...; (2) ..."
+    if paragraphs and not any(_ITEM_RE.match(q) or _LETTER_RE.match(q) for q in paragraphs[1:2]):
+        pieces = re.split(r"(?:(?<=[;:,])|(?<=\band))\s(?=\((?:\d{1,3}|[a-z])\)\s)", paragraphs[0])
+        if len(pieces) >= 3 and re.search(r"[:,]$", pieces[0].rstrip()) and re.match(r"\((?:1|a)\)", pieces[1]):
+            split = extract_definitions({**page, "paragraphs": pieces + paragraphs[1:]})
+            if split["terms"]:
+                return split
+    # "For purposes of the X Compact:" then (a), (b), ... definitions whose bodies hold numbered sub-items
+    if (len(paragraphs) > 1 and _SCOPE_LEADIN_RE.match(paragraphs[0]) and _LETTER_RE.match(paragraphs[1])
+            and not _ITEM_RE.match(paragraphs[0])):
+        lettered = _lettered_terms(paragraphs[1:], None)
+        if lettered:
+            return {"kind": "list", "terms": lettered, "unparsed_items": [], "repealed_items": 0,
+                    "notes": ["terms read from lettered items"]}
     items, lead, current = [], [], None
     for paragraph in paragraphs:
         match = _ITEM_RE.match(paragraph)
@@ -683,14 +743,26 @@ def extract_definitions(page):
             lead.append(paragraph)
 
     terms, unparsed, repealed = [], [], 0
-    parsed_items = []
+    parsed_items, lettered = [], []
+    # No numbered items, but "As used in this rule:" followed by (a), (b), (c) definitions.
+    if not items and lead and _SCOPE_LEADIN_RE.match(lead[0]):
+        lettered = _lettered_terms(lead[1:], None)
     for item in items:
         first = item["paragraphs"][0]
         if first.startswith("Repealed"):
             repealed += 1
             continue
+        if _SCOPE_LEADIN_RE.match(first):
+            sub = _lettered_terms(item["paragraphs"][1:], item["number"])
+            if sub:
+                lettered += sub
+                continue  # "(1) As used in this rule:" is a lead-in, not an item to parse
         parsed = _term_from_item(first)
         parsed_items.append((item, parsed))
+    if lettered and not [p for p in parsed_items if p[1]]:
+        rest = [{"number": it["number"], "text": it["paragraphs"][0][:160]} for it, _ in parsed_items]
+        return {"kind": "list", "terms": lettered, "unparsed_items": rest, "repealed_items": repealed,
+                "notes": ["terms read from lettered items"]}
 
     good = [p for p in parsed_items if p[1]]
     lead_open = bool(lead) and lead[-1].rstrip().endswith(":") and re.search(
@@ -708,6 +780,7 @@ def extract_definitions(page):
                 terms.append(entry)
             else:
                 unparsed.append({"number": item["number"], "text": item["paragraphs"][0][:160]})
+        terms += lettered
         numbers = [i["number"] for i in items]
         notes = []
         if numbers != sorted(numbers) or len(set(numbers)) != len(numbers):
@@ -718,7 +791,13 @@ def extract_definitions(page):
             notes.append("gaps in item numbering")
         return {"kind": "list", "terms": terms, "unparsed_items": unparsed, "repealed_items": repealed, "notes": notes}
 
-    single = re.match(r"^(.+?),?\s+defined\b", title, re.I)
+    # "Defined contribution benefit; employee account, defined; interest." -> the part ending in "defined"
+    parts = [p.strip() for p in title.rstrip(".").split(";")]
+    # "Patient care and management; defined." names the term in the part before "defined"
+    parts = [f"{parts[i - 1]} defined" if p.lower() == "defined" and i else p for i, p in enumerate(parts)]
+    single = next((m for m in (re.match(r"^\s*(.+?),?\s+defined$", part, re.I) for part in parts) if m), None)
+    if single and single.group(1).strip().lower() in ("terms", "term", "words", "words and phrases", "certain terms"):
+        single = None
     if single:
         names = [n.strip() for n in re.split(r",\s*|\s+and\s+", single.group(1)) if n.strip()]
         names = [n for n in names if len(n.split()) <= 6]

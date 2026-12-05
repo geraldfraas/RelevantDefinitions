@@ -575,3 +575,72 @@ class ArticleScopes(unittest.TestCase):
     def test_borrowed_meaning_is_not_the_scope(self):
         s = self._scope("77-5704", "Any term shall have the same meaning as used in Chapter 77, article 27.")
         self.assertNotEqual(s["type"], "article")
+
+
+class MissedDefinitionShapes(unittest.TestCase):
+    def defs(self, paragraphs, title="Terms, defined."):
+        return nelaws.extract_definitions({"section": "1-1", "title": title, "paragraphs": paragraphs})
+
+    def test_lettered_items_under_lead_in(self):
+        d = self.defs(["(1) As used in this rule:", "(a) A client is a person who consults a lawyer.",
+                       "(b) A lawyer is a person authorized to practice law.",
+                       "(2) A client has a privilege to refuse to disclose."],
+                      "Rule 503. Lawyer-client privilege; definitions; general rule.")
+        self.assertEqual([t["term"] for t in d["terms"]], ["client", "lawyer"])
+        self.assertEqual(d["terms"][0]["letter"], "a")
+
+    def test_is_a_and_lead_in_term(self):
+        d = self.defs(["For purposes of sections 1-1 to 1-9:", "(1) Application means a request;",
+                       "(2) A ward is a person for whom a guardian has been appointed;",
+                       "(3) Foreign support agreement:", "(a) Means an agreement;",
+                       "(4) It is unlawful to commit the offense of hazing."])
+        self.assertEqual([t["term"] for t in d["terms"]], ["Application", "ward", "Foreign support agreement"])
+        self.assertFalse(nelaws.looks_definitional(d["unparsed_items"][0]["text"]))
+
+    def test_rules_are_not_terms(self):
+        self.assertIsNone(nelaws._term_from_item("A person commits the offense of using slugs, if he means to"))
+        self.assertIsNone(nelaws._term_from_item("The Legislature finds and declares:"))
+        self.assertIsNone(nelaws._term_from_item("The retailer:"))
+
+
+class InlineLists(unittest.TestCase):
+    def test_list_run_into_one_paragraph(self):
+        d = nelaws.extract_definitions({"section": "70-702", "title": "Terms, defined.", "paragraphs": [
+            "For purposes of the Electric Cooperative Corporation Act, unless the context otherwise requires: "
+            "(1) Corporation means a corporation organized pursuant to the act; (2) board means a board of directors; "
+            "and (3) member means the incorporators."]})
+        self.assertEqual([t["term"] for t in d["terms"]], ["Corporation", "board", "member"])
+
+    def test_title_term_from_the_defined_part(self):
+        d = nelaws.extract_definitions({"section": "23-2309", "title": "Defined contribution benefit; employee account, defined; interest.",
+                                        "paragraphs": ["The employee account shall be the account."]})
+        self.assertEqual([t["term"] for t in d["terms"]], ["employee account"])
+
+
+class Overrides(unittest.TestCase):
+    def test_scope_override(self):
+        order = nelaws.SectionOrder({"25": [{"section": s} for s in ["25-101", "25-908", "25-3604"]]})
+        scope = {"type": "unparsed", "ranges": None, "notes": ["no recognizable scope phrase"]}
+        problems = ed.apply_scope_override("25-908", scope, {"chapter": "25", "inferred": True, "basis": "procedure term"}, {}, order)
+        self.assertEqual(problems, [])
+        self.assertEqual((scope["type"], scope["ranges"], scope["inferred"]), ("chapter", [["25-101", "25-3604"]], True))
+        self.assertIn("scope not stated in the section; procedure term", scope["notes"])
+
+    def test_definite_is_not_a_candidate(self):
+        self.assertIsNone(ed.CANDIDATE_TITLE_RE.search("Gross proceeds; definite profit; use."))
+        self.assertIsNone(ed.CANDIDATE_TITLE_RE.search("Defined contribution benefit; employee account."))
+        self.assertIsNotNone(ed.CANDIDATE_TITLE_RE.search("Definitions."))
+
+    def test_overrides_file_is_valid(self):
+        data = ed.load_overrides(ed.DEFAULT_OVERRIDES)
+        self.assertTrue(set(data) <= {"scope", "not_definitions", "add_terms", "borrows", "reviewed", "embedded"})
+
+
+class Corpus(unittest.TestCase):
+    def test_source_and_text_from_real_chapter_page(self):
+        import build_corpus
+        page = (FIX / "full" / "real_chap_48.html").read_bytes()
+        extras = build_corpus.extras_by_section(page, "48")
+        self.assertTrue(extras["48-101"]["source"].startswith("Laws 1913, c. 198"))
+        self.assertIn("38-507", [p["section"] for p in nelaws.parse_full_chapter(
+            '<strong>38-507 .\n Practice of audiology, defined.</strong><p>Practice of audiology means x.</p>', "38")])

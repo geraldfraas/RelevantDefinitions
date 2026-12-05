@@ -42,8 +42,9 @@ USER_AGENT = "RelevantDefinitions-extract/0.2 (legislative office tool)"
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_RAW = ROOT / "data" / "raw"
 DEFAULT_OUT = ROOT / "data" / "definitions.json"
+DEFAULT_OVERRIDES = ROOT / "data" / "overrides.json"
 MAX_SINGLES = 25  # more missing sections than this means the chapter pages were misread
-CANDIDATE_TITLE_RE = re.compile(r"defin|how cited|short title|where found|may be cited", re.I)
+CANDIDATE_TITLE_RE = re.compile(r"defin(?!ite|itive|ed (?:contribution|benefit))|how cited|short title|where found|may be cited", re.I)
 
 
 # ------------------------------------------------------------------ network
@@ -276,8 +277,65 @@ def latest_date(values):
     return best[1] if best else None
 
 
-def build(raw_dir):
+def load_overrides(path):
+    """Hand decisions from the review sheet (data/overrides.json); {} if the file is absent."""
+    path = Path(path) if path else None
+    if not path or not path.exists():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {k: v for k, v in data.items() if not k.startswith("_")}
+
+
+def apply_scope_override(section, scope, rule, acts, order):
+    """Replace a parsed scope with a hand decision. Returns a list of problems (empty if it applied)."""
+    chapter = order.chapter_of.get(section, section.split("-")[0])
+    ranges, kind, extra = None, None, {}
+    if "act" in rule:
+        entry = acts.get(nelaws.norm_act_name(rule["act"]))
+        ranges = rule.get("sections") or (entry and entry["ranges"])
+        kind, extra = "act", {"act_name": rule["act"]}
+    elif "sections" in rule:
+        ranges, kind = rule["sections"], "sections"
+    elif "article" in rule:
+        span = nelaws.article_range(order, rule.get("chapter", chapter), rule["article"])
+        ranges, kind = ([span] if span else None), "sections"
+        extra = {"chapter": str(rule.get("chapter", chapter)), "article": str(rule["article"])}
+    elif "chapter" in rule:
+        span = order.chapter_range(str(rule["chapter"]))
+        ranges, kind, extra = ([span] if span else None), "chapter", {"chapter": str(rule["chapter"])}
+    elif rule.get("section"):
+        ranges, kind = [[section, section]], "section"
+    if not ranges:
+        return [f"override for {section} could not be applied: {rule}"]
+    scope.update(type=kind, ranges=ranges, resolution="override", **extra)
+    if rule.get("inferred"):
+        scope["inferred"] = True
+        scope["notes"].append("scope not stated in the section; " + rule.get("basis", "inferred"))
+    elif rule.get("basis"):
+        scope["notes"].append(rule["basis"])
+    scope["notes"] = [n for n in scope["notes"] if n not in ("no recognizable scope phrase", "act name not found in act table")]
+    return []
+
+
+def title_terms(title):
+    """'Municipality; costs; cost, defined.' -> ['cost']"""
+    for part in title.rstrip(".").split(";"):
+        m = re.match(r"^\s*(.+?),?\s+defined$", part.strip(), re.I)
+        if m:
+            return [n.strip() for n in re.split(r",\s*|\s+and\s+", m.group(1)) if n.strip() and len(n.split()) <= 6]
+    return []
+
+
+def build(raw_dir, overrides_path=DEFAULT_OVERRIDES):
     """Parse cached pages. Returns (data, report)."""
+    overrides = load_overrides(overrides_path)
+    ov_scope = overrides.get("scope", {})
+    ov_drop = overrides.get("not_definitions", {})
+    ov_terms = overrides.get("add_terms", {})
+    ov_borrows = overrides.get("borrows", {})
+    ov_reviewed = overrides.get("reviewed", {})
+    ov_embedded = overrides.get("embedded", {})
+    override_problems, dropped = [], []
     index = load_index(raw_dir)
     order = nelaws.SectionOrder(index)
     status_of = {row["section"]: row for rows in index.values() for row in rows}
@@ -333,13 +391,37 @@ def build(raw_dir):
     scopes = {s: nelaws.parse_scope(p, acts) for s, p in pages.items()}
     nelaws.resolve_articles(scopes, order)
     nelaws.inherit_pointer_scopes(pages, scopes, order)
+    for sec, rule in ov_scope.items():
+        if sec in scopes:
+            override_problems += apply_scope_override(sec, scopes[sec], rule, acts, order)
+        else:
+            override_problems.append(f"override for {sec}: not a definitions candidate")
 
     sections, review, by_text, skipped_text, embedded = [], [], [], [], []
     for section, page in sorted(pages.items(), key=lambda kv: nelaws.section_sort_key(kv[0])):
+        if section in ov_drop:
+            dropped.append({"section": section, "title": page["title"], "why": ov_drop[section]})
+            continue
         defs = nelaws.extract_definitions(page)
         if defs["kind"] == "none":
             defs = nelaws.extract_inline_definition(page) or defs
-        title_says_defined = bool(re.search(r"defin", page["title"], re.I))
+        for add in ov_terms.get(section, []):
+            text = None
+            if "number" in add:
+                for item in list(defs["unparsed_items"]):
+                    if item["number"] == add["number"]:
+                        defs["unparsed_items"].remove(item)
+                        text = item["text"]
+            if "paragraph" in add and add["paragraph"] < len(page["paragraphs"]):
+                text = page["paragraphs"][add["paragraph"]]
+            if text is None:
+                override_problems.append(f"add_terms for {section}: {add} not found")
+                continue
+            defs["terms"] = [t for t in defs["terms"] if t["term"].casefold() != add["term"].casefold()]
+            defs["terms"].append({"term": add["term"], "number": add.get("number"), "text": text, "from_override": True})
+            if defs["kind"] == "none":
+                defs["kind"], defs["notes"] = "list", []
+        title_says_defined = bool(re.search(r"defin(?!ite|itive|ed (?:contribution|benefit))", page["title"], re.I))
         if defs["kind"] == "none" and not title_says_defined:
             continue  # a how-cited page or other non-definitions section
         if found_by[section] == "text" and (defs["kind"] == "none" or scopes[section]["type"] == "unparsed"):
@@ -368,9 +450,13 @@ def build(raw_dir):
         # A substantive section that defines a term in passing, with no scope of its own, is not
         # published as a definitions section; it is kept separately so nothing is lost.
         if scope["type"] == "unparsed" and nelaws.is_embedded_definition(page):
+            if section in ov_embedded.get("drop", {}):
+                dropped.append({"section": section, "title": page["title"], "why": ov_embedded["drop"][section]})
+                continue
+            terms = ov_embedded.get("terms", {}).get(section) or [t["term"] for t in defs["terms"]] or title_terms(page["title"])
             embedded.append({"section": section, "title": page["title"],
                              "chapter": order.chapter_of.get(section, section.split("-")[0]),
-                             "terms": [t["term"] for t in defs["terms"]]})
+                             "terms": terms, "applies_to": "this section"})
             continue
 
         # every range endpoint must exist in the section index
@@ -392,11 +478,18 @@ def build(raw_dir):
                 problems.append("'definitions found in' pointer: scope not resolved")
         elif defs["kind"] == "none":
             problems.append("no definitions recognized")
-        if defs["unparsed_items"]:
-            problems.append(f"{len(defs['unparsed_items'])} numbered item(s) not parsed")
+        # Items with no definition wording (penalties, procedure, "Nothing in this section ...") are kept
+        # in unparsed_items for reference but are not review problems.
+        missed = [i for i in defs["unparsed_items"] if nelaws.looks_definitional(i["text"])]
+        if missed:
+            problems.append(f"{len(missed)} numbered item(s) look like definitions but were not parsed")
         if defs["kind"] == "single" and scope["type"] == "unparsed":
             problems.append("single term taken from title, scope unknown")
         problems += [n for n in defs["notes"] if n.startswith(("gaps", "item numbers", "item numbering"))]
+        if section in ov_borrows:
+            problems = [p for p in problems if p != "no definitions recognized" and "look like definitions" not in p]
+        if section in ov_reviewed:
+            problems = [p for p in problems if "look like definitions" not in p and p != "no definitions recognized"]
         if section in duplicates:
             problems.append("appears more than once on the chapter page (possibly a version with a later operative date)")
         operative = page.get("operative_date")
@@ -425,6 +518,10 @@ def build(raw_dir):
             record["operative_date"] = operative
         if takes_effect:
             record["note"] = takes_effect
+        if section in ov_borrows:
+            record["borrows_from"] = ov_borrows[section]
+        if section in ov_reviewed:
+            record["reviewed"] = ov_reviewed[section]
         sections.append(record)
         if found_by[section] == "text":
             by_text.append({"section": section, "title": page["title"], "terms": len(defs["terms"])})
@@ -482,6 +579,9 @@ def build(raw_dir):
         "found_by_text": by_text,
         "skipped_text": skipped_text,
         "embedded": embedded,
+        "dropped_by_override": dropped,
+        "override_problems": override_problems,
+        "overrides_file": str(overrides_path) if overrides else None,
         "pages_parsed": len(pages),
         "pages_unreadable": unreadable,
         "acts_found": len(acts),
@@ -541,6 +641,12 @@ def render_report(report):
     if report["found_by_text"]:
         lines += ["", "## Found by opening words, not by title (spot-check these)", ""]
         lines += [f"- {r['section']} {r['title']} ({r['terms']} terms)" for r in report["found_by_text"]]
+    if report.get("override_problems"):
+        lines += ["", "## Overrides that did not apply (fix data/overrides.json)", ""]
+        lines += [f"- {p}" for p in report["override_problems"]]
+    if report.get("dropped_by_override"):
+        lines += ["", f"## Left out by hand decision ({len(report['dropped_by_override'])}, from data/overrides.json)", ""]
+        lines += [f"- {r['section']} {r['title']}: {r['why']}" for r in report["dropped_by_override"]]
     if report["embedded"]:
         lines += ["", f"## Defined in passing inside other sections ({len(report['embedded'])}; kept in "
                       "embedded_definitions, not published as definitions sections)", ""]
