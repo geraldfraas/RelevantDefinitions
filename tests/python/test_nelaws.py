@@ -741,6 +741,16 @@ class FederalSources(unittest.TestCase):
         self.assertEqual(federal.parse_cfr_xml("<HEAD>§ 26.301 Terms.</HEAD><FP>Licensee means a person.</FP>")[1], ["Licensee means a person."])
 
 
+class CfrSectionSuffix(unittest.TestCase):
+    def test_hyphen_suffix_is_kept(self):
+        import federal
+        for text, num in [("in accordance with 17 C.F.R. 270.2a-7, any broker", "270.2a-7"),
+                          ("and 26 C.F.R. 1.45D-1. A business", "1.45D-1"),
+                          ("under 20 C.F.R. 404.1205 and more", "404.1205")]:
+            cites = [c for c in federal.find_citations(text) if c["kind"] == "cfr"]
+            self.assertEqual(cites[0]["section"], num, text)
+
+
 class EcfrDate(unittest.TestCase):
     def test_each_title_uses_its_own_issue_date(self):
         import federal, tempfile, json, pathlib
