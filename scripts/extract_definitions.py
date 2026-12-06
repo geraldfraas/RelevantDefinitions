@@ -86,12 +86,12 @@ class Fetcher:
         self.log_path = self.raw / "fetch_log.jsonl"
         self.failures = []
 
-    def get_to(self, url, path, refresh=False):
+    def get_to(self, url, path, refresh=False, timeout=None):
         if path.exists() and not refresh:
             return path.read_bytes()
         time.sleep(self.delay)
         try:
-            status, body = http_get(url, self.retries, self.timeout)
+            status, body = http_get(url, self.retries, timeout or self.timeout)
         except Blocked:
             raise
         except Exception as exc:  # noqa: BLE001 - record and continue
@@ -707,7 +707,7 @@ def cmd_federal(args):
                     continue
                 url = pattern.format(title=cite["title"], section=cite["section"])
                 try:
-                    body = fetcher.get_to(url, path)
+                    body = fetcher.get_to(url, path, timeout=60)  # govinfo builds some pages on demand and can take 20-40 s
                 except Blocked as exc:
                     blocked.add(n)
                     print(f"  {url.split('/')[2]} refused the download ({exc}); trying the next source", flush=True)
