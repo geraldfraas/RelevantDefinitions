@@ -722,3 +722,44 @@ class FederalActTable(unittest.TestCase):
         import federal
         c = federal.find_citations("as defined in section 1905(l)(2)(B) of the federal Social Security Act, 42 U.S.C. 1396d(l)(2)(B)")
         self.assertEqual([x["key"] for x in c], ["usc:42:1396d"])
+
+
+class FederalSources(unittest.TestCase):
+    def test_text_fallback_for_any_us_code_html(self):
+        import federal
+        page = ("<html><body><div>Title 42 - THE PUBLIC HEALTH AND WELFARE</div><h3>§1320c–1. Definition of quality improvement organization</h3>"
+                "<p>The term “quality improvement organization” means an entity which—</p><p>(1) is either a voluntary association;</p>"
+                "<p>(2) includes a representative of consumers.</p><h4>Editorial Notes</h4><p>Amendments</p></body></html>")
+        heading, paras = federal.parse_usc_page(page)
+        self.assertEqual(heading, "§1320c–1. Definition of quality improvement organization")
+        self.assertEqual(len(paras), 3)
+        self.assertEqual(federal.USC_SOURCES[0].format(title="42", section="1396d"),
+                         "https://www.govinfo.gov/link/uscode/42/1396d?link-type=html")
+
+    def test_cfr_fp_paragraphs(self):
+        import federal
+        self.assertEqual(federal.parse_cfr_xml("<HEAD>§ 26.301 Terms.</HEAD><FP>Licensee means a person.</FP>")[1], ["Licensee means a person."])
+
+
+class CfrSectionSuffix(unittest.TestCase):
+    def test_hyphen_suffix_is_kept(self):
+        import federal
+        for text, num in [("in accordance with 17 C.F.R. 270.2a-7, any broker", "270.2a-7"),
+                          ("and 26 C.F.R. 1.45D-1. A business", "1.45D-1"),
+                          ("under 20 C.F.R. 404.1205 and more", "404.1205")]:
+            cites = [c for c in federal.find_citations(text) if c["kind"] == "cfr"]
+            self.assertEqual(cites[0]["section"], num, text)
+
+
+class EcfrDate(unittest.TestCase):
+    def test_each_title_uses_its_own_issue_date(self):
+        import federal, tempfile, json, pathlib
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "federal"
+            p.mkdir()
+            (p / "ecfr_titles.json").write_text(json.dumps({"meta": {"date": "2026-12-05"}, "titles": [
+                {"number": 7, "latest_issue_date": "2026-12-01", "up_to_date_as_of": "2026-12-05"},
+                {"number": 47, "latest_issue_date": "2026-12-04", "up_to_date_as_of": "2026-12-05"}]}))
+            self.assertEqual(federal.ecfr_date(d, "x", 7), "2026-12-01")
+            self.assertEqual(federal.ecfr_date(d, "x", 47), "2026-12-04")
+            self.assertEqual(federal.ecfr_date(d, "x", 99), "2026-12-05")

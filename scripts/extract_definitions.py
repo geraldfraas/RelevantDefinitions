@@ -55,12 +55,12 @@ class Blocked(Exception):
     pass
 
 
-def http_get(url, retries=3):
+def http_get(url, retries=3, timeout=40):
     delay = 5
     for attempt in range(1, retries + 1):
         request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
         try:
-            with urllib.request.urlopen(request, timeout=40) as response:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
                 return response.status, response.read()
         except urllib.error.HTTPError as exc:
             if exc.code in (403, 429):
@@ -75,9 +75,11 @@ def http_get(url, retries=3):
 
 
 class Fetcher:
-    def __init__(self, raw_dir, delay):
+    def __init__(self, raw_dir, delay, timeout=40, retries=3):
         self.raw = Path(raw_dir)
         self.delay = delay
+        self.timeout = timeout
+        self.retries = retries
         (self.raw / "chapters").mkdir(parents=True, exist_ok=True)
         (self.raw / "sections").mkdir(parents=True, exist_ok=True)
         (self.raw / "full").mkdir(parents=True, exist_ok=True)
@@ -89,7 +91,7 @@ class Fetcher:
             return path.read_bytes()
         time.sleep(self.delay)
         try:
-            status, body = http_get(url)
+            status, body = http_get(url, self.retries, self.timeout)
         except Blocked:
             raise
         except Exception as exc:  # noqa: BLE001 - record and continue
@@ -687,15 +689,28 @@ def cmd_federal(args):
     print(f"  {len(table)} federal citations; {len(wanted)} to download", flush=True)
     (Path(args.raw) / "federal" / "usc").mkdir(parents=True, exist_ok=True)
     (Path(args.raw) / "federal" / "cfr").mkdir(parents=True, exist_ok=True)
-    fetcher = Fetcher(args.raw, args.delay)
+    # A page that stalls is skipped after about 15 seconds and one retry; rerunning picks up the skipped ones.
+    fetcher = Fetcher(args.raw, args.delay, timeout=15, retries=2)
     date = None
+    blocked = set()  # a source that refuses us (HTTP 403/429) is skipped for the rest of the run
     for i, cite in enumerate(wanted, 1):
         if cite["kind"] == "usc":
-            url, path = cite["url"], federal.usc_path(args.raw, cite["title"], cite["section"])
-            fetcher.get_to(url, path)
+            path = federal.usc_path(args.raw, cite["title"], cite["section"])
+            for n, pattern in enumerate(federal.USC_SOURCES):
+                if n in blocked or path.exists():
+                    continue
+                url = pattern.format(title=cite["title"], section=cite["section"])
+                try:
+                    body = fetcher.get_to(url, path)
+                except Blocked as exc:
+                    blocked.add(n)
+                    print(f"  {url.split('/')[2]} refused the download ({exc}); trying the next source", flush=True)
+                    continue
+                if body is not None and not federal.parse_usc_page(body)[1]:
+                    path.replace(path.with_suffix(".unread.html"))  # keep for diagnosis, try the next source
         else:
             try:
-                date = date or federal.ecfr_date(args.raw, USER_AGENT)
+                date = federal.ecfr_date(args.raw, USER_AGENT, cite["title"])
             except Exception as exc:  # noqa: BLE001
                 fetcher.failures.append((federal.ECFR_TITLES, str(exc)))
                 print("FAIL eCFR titles list:", exc)
@@ -705,7 +720,7 @@ def cmd_federal(args):
             if not path.exists():
                 time.sleep(args.delay)
                 try:
-                    _, body = federal.http_get_compressed(url, USER_AGENT)
+                    _, body = federal.http_get_compressed(url, USER_AGENT, timeout=20)
                     path.write_bytes(body)
                 except Exception as exc:  # noqa: BLE001
                     fetcher.failures.append((url, str(exc)))
