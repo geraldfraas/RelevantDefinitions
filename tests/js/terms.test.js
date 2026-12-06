@@ -23,3 +23,39 @@ test("common terms sort last", () => {
   const hits = findTerms("State widget", a, new Map([["state", 50]]));
   assert.deepEqual(hits.map((h) => h.term), ["Widget", "State"]);
 });
+
+import { pointerTarget, resolveSameAs } from "../../src/terms.js";
+
+test("a word that appears in many statute sections counts as common", () => {
+  const a = [app(rec("49-801", "Process", "Widget"))];
+  const hits = findTerms("A process and a widget.", a, new Map(), 12, new Map([["process", 1281]]));
+  assert.deepEqual(hits.map((h) => [h.term, h.common]), [["Widget", false], ["Process", true]]);
+});
+
+test("pointer definitions are recognized, long definitions are not", () => {
+  assert.equal(pointerTarget("Pharmacy has the same meaning as defined in section 71-425;"), "71-425");
+  assert.equal(pointerTarget("Board has the meaning found in section 38-104."), "38-104");
+  assert.equal(pointerTarget("Plan means a plan " + "x ".repeat(120) + "as defined in section 1-1"), null);
+  assert.equal(pointerTarget("Agency means the state agency."), null);
+});
+
+test("the referenced definition is found, following a chain", () => {
+  const recs = [
+    { section: "71-425", terms: [{ term: "Pharmacy", text: "Pharmacy means a place where drugs are dispensed;" }], scope: { type: "act", ranges: [] } },
+    { section: "71-100", terms: [{ term: "Pharmacy", text: "Pharmacy has the same meaning as defined in section 71-425;" }], scope: { type: "act", ranges: [] } },
+  ];
+  const index = { bySection: new Map(recs.map((r) => [r.section, r])) };
+  const steps = resolveSameAs(index, { term: "Pharmacy", text: "Pharmacy has the same meaning as defined in section 71-100;" });
+  assert.deepEqual(steps.map((s) => s.section), ["71-100", "71-425"]);
+  assert.match(steps[1].text, /dispensed/);
+  assert.deepEqual(resolveSameAs(index, { term: "X", text: "X has the same meaning as in section 9-9" }), [{ section: "9-9", found: false }]);
+});
+
+test("pointer lookup tolerates plurals and 'X or Y' term names", () => {
+  const rec2 = { section: "77-2601", terms: [{ term: "Cigarette", text: "Cigarette means a roll of tobacco;" }, { term: "Rule or regulation", text: "Rule or regulation means a standard;" }, { term: "Person", text: "Person means an individual;" }], scope: { type: "act", ranges: [] } };
+  const index = { bySection: new Map([["77-2601", rec2]]) };
+  const get = (term) => resolveSameAs(index, { term, text: `${term} has the same meaning as in section 77-2601` })[0];
+  assert.match(get("Cigarettes").text, /roll of tobacco/);
+  assert.match(get("Rule").text, /standard/);
+  assert.equal(get("Widget").found, false);
+});
