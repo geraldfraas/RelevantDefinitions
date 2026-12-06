@@ -739,3 +739,17 @@ class FederalSources(unittest.TestCase):
     def test_cfr_fp_paragraphs(self):
         import federal
         self.assertEqual(federal.parse_cfr_xml("<HEAD>§ 26.301 Terms.</HEAD><FP>Licensee means a person.</FP>")[1], ["Licensee means a person."])
+
+
+class EcfrDate(unittest.TestCase):
+    def test_each_title_uses_its_own_issue_date(self):
+        import federal, tempfile, json, pathlib
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "federal"
+            p.mkdir()
+            (p / "ecfr_titles.json").write_text(json.dumps({"meta": {"date": "2026-12-05"}, "titles": [
+                {"number": 7, "latest_issue_date": "2026-12-01", "up_to_date_as_of": "2026-12-05"},
+                {"number": 47, "latest_issue_date": "2026-12-04", "up_to_date_as_of": "2026-12-05"}]}))
+            self.assertEqual(federal.ecfr_date(d, "x", 7), "2026-12-01")
+            self.assertEqual(federal.ecfr_date(d, "x", 47), "2026-12-04")
+            self.assertEqual(federal.ecfr_date(d, "x", 99), "2026-12-05")
