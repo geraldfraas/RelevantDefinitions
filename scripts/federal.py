@@ -350,8 +350,23 @@ def load_federal(raw, cite):
             "clipped": clipped, "subsection_found": bool(part) if cite.get("subsection") else None}
 
 
-def attach(data, raw):
+DEFAULT_MANUAL = Path(__file__).resolve().parent.parent / "data" / "federal_manual.json"
+
+
+def load_manual(path=DEFAULT_MANUAL):
+    """Text supplied by hand for citations that cannot be downloaded, keyed by citation key.
+
+    For example a section the statute cites "as it existed on" a past date that the current code no
+    longer carries. Each entry: heading, text, source, optional note. Never overrides a download."""
+    path = Path(path)
+    if not path.exists():
+        return {}
+    return {k: v for k, v in json.loads(path.read_text(encoding="utf-8")).items() if not k.startswith("_")}
+
+
+def attach(data, raw, manual=None):
     """Add citations to each term (term['federal'] = [keys]) and data['federal'] = {key: citation + text}."""
+    manual = load_manual() if manual is None else manual
     table = {}
     for record in data["definition_sections"]:
         for term in record["terms"]:
@@ -392,5 +407,12 @@ def attach(data, raw):
                 entry["fetched"] = False
         else:
             entry["fetched"] = False
+        hand = manual.get(key)
+        if hand and not entry.get("fetched"):
+            entry["fetched"] = True
+            entry["heading"] = hand.get("heading")
+            entry["text"] = {"": hand["text"]}
+            entry["source"] = hand.get("source")
+            entry["note"] = hand.get("note") or "text supplied by hand"
     data["federal"] = dict(sorted(table.items()))
     return data["federal"]
