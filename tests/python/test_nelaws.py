@@ -830,3 +830,15 @@ class FederalManualNoteOnly(unittest.TestCase):
             entry = federal.attach(data, raw, manual)["usc:42:12821"]
         self.assertFalse(entry["fetched"])
         self.assertEqual(entry["note"], "Omitted from the Code.")
+
+
+class FederalRemovedSection(unittest.TestCase):
+    def test_removed_cfr_section_is_named_not_called_unrecognized(self):
+        import federal, tempfile, pathlib
+        with tempfile.TemporaryDirectory() as raw:
+            cite = {"kind": "cfr", "key": "cfr:47:section:26.301", "title": "47", "section": "26.301", "part": "26"}
+            path = federal.cfr_path(raw, cite["key"])
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text('<DIV8 N="26.301" TYPE="SECTION"><HEAD>§ 26.301 xxx</HEAD><XREF ID="1">Link to an amendment.</XREF></DIV8>')
+            got = federal.load_federal(raw, cite)
+        self.assertIn("removed", got["problem"])

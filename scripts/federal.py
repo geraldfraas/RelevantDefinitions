@@ -339,6 +339,9 @@ def load_federal(raw, cite):
     else:
         return None
     if not paras:
+        if heading and re.search(r"\b(?:xxx|reserved|removed|repealed|omitted|transferred)\b\W*$", heading, re.I):
+            return {"heading": heading, "text": None,
+                    "problem": "section is removed, reserved or repealed in the current text; the statute cites it as of an earlier date"}
         return {"heading": heading, "text": None, "problem": "downloaded page not recognized"}
     part = subsection_text(paras, cite.get("subsection")) if cite.get("subsection") else None
     chosen = part or paras
