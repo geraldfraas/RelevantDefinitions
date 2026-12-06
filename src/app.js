@@ -2,6 +2,7 @@ import { normalize } from "./normalize.js";
 import { detectCitations } from "./sections.js";
 import { buildIndex, definitionsFor } from "./scope.js";
 import { findTerms, termStats } from "./terms.js";
+import { pdfToText } from "./pdf.js";
 
 const $ = (id) => document.getElementById(id);
 let index, stats, titles;
@@ -121,7 +122,20 @@ $("run").addEventListener("click", () => {
 $("file").addEventListener("change", async (e) => {
   const f = e.target.files[0];
   if (!f) return;
-  if (/\.pdf$/i.test(f.name)) { $("status").textContent = "PDF reading is not wired up yet. Paste the text for now."; return; }
+  if (/\.pdf$/i.test(f.name) || f.type === "application/pdf") {
+    $("status").textContent = "Reading the PDF…";
+    try {
+      const { text, pages, struckLines } = await pdfToText(new Uint8Array(await f.arrayBuffer()));
+      if (!text) throw new Error("no text found (a scanned PDF has no text to read)");
+      $("input").value = text;
+      $("status").textContent = `Read ${pages} page${pages === 1 ? "" : "s"} from ${f.name}.` +
+        (struckLines ? ` ${struckLines} line${struckLines === 1 ? " contains" : "s contain"} struck-out (deleted) words; they are included in the text below.` : "") +
+        " Check the text, then press Find definitions.";
+    } catch (err) {
+      $("status").textContent = `Could not read ${f.name}: ${err.message}. Paste the text instead.`;
+    }
+    return;
+  }
   $("input").value = await f.text();
 });
 load();
