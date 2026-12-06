@@ -42,7 +42,7 @@ _IRC_RE = re.compile(
     r"(?:\s+(?:and|or)\s+\([0-9a-z]+\))?\s+of\s+the\s+(?:federal\s+)?Internal\s+Revenue\s+Code\b")
 _CFR_RE = re.compile(
     r"\b(?P<title>\d{1,2})\s+C\.\s?F\.\s?R\.\s*(?:§+\s*)?(?:(?P<partword>parts?)\s+)?"
-    r"(?P<num>\d+(?:\.\d+[a-z]?)?)" + _SUB)
+    r"(?P<num>\d+(?:\.\d+[A-Za-z]?(?:-\d+[A-Za-z]?(?!\.\d))*)?)" + _SUB)
 _CFR_TITLE_RE = re.compile(r"\bTitle\s+(?P<title>\d{1,2})\s+of\s+the\s+Code\s+of\s+Federal\s+Regulations\b", re.I)
 _PL_RE = re.compile(r"\b(?:Public\s+Law|Pub\.\s?L\.)\s+(?:No\.\s+)?(?P<congress>\d{2,3})-(?P<number>\d{1,4})\b")
 _ACT_SECTION_RE = re.compile(
