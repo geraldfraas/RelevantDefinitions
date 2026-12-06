@@ -198,14 +198,22 @@ def http_get_compressed(url, user_agent, timeout=60):
         return response.status, body
 
 
-def ecfr_date(raw, user_agent):
-    """Latest eCFR issue date (cached in raw/federal/ecfr_titles.json)."""
+def ecfr_date(raw, user_agent, title=None):
+    """Issue date to request for a title (cached in raw/federal/ecfr_titles.json).
+
+    eCFR returns 404 for a date a title has no issue on, and titles are issued on different
+    days, so each title uses its own latest issue date, not one date for all."""
     path = Path(raw) / "federal" / "ecfr_titles.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.exists():
         _, body = http_get_compressed(ECFR_TITLES, user_agent)
         path.write_bytes(body)
     data = json.loads(path.read_text(encoding="utf-8"))
+    for t in data.get("titles", []):
+        if title is not None and str(t.get("number")) == str(title):
+            found = t.get("latest_issue_date") or t.get("up_to_date_as_of")
+            if found:
+                return found
     return data.get("meta", {}).get("date") or max(t.get("up_to_date_as_of") or "" for t in data["titles"])
 
 

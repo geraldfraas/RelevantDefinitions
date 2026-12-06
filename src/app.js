@@ -1,0 +1,127 @@
+import { normalize } from "./normalize.js";
+import { detectCitations } from "./sections.js";
+import { buildIndex, definitionsFor } from "./scope.js";
+import { findTerms, termStats } from "./terms.js";
+
+const $ = (id) => document.getElementById(id);
+let index, stats, titles;
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v;
+    else e.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(k));
+  return e;
+}
+
+async function load() {
+  try {
+    const res = await fetch("data/definitions.json");
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    index = buildIndex(data);
+    stats = termStats(data);
+    titles = new Map();
+    for (const ch of Object.values(data.section_index)) for (const [s, , t] of ch) titles.set(s, t);
+    $("status").textContent = `Statutes current through ${data.meta.latest_effective_date}. ${data.definition_sections.length.toLocaleString()} definitions sections loaded.`;
+    $("run").disabled = false;
+  } catch (e) {
+    $("status").textContent = "Could not load data/definitions.json. If you opened this file directly from disk, use the GitHub Pages address instead.";
+  }
+}
+
+export function analyze(raw, includeReferenced) {
+  const { text } = normalize(raw);
+  const cites = detectCitations(text);
+  const chosen = [...cites.primary, ...(includeReferenced ? cites.referencedOnly : [])];
+  const merged = new Map();
+  const embedded = [];
+  const unknown = [];
+  for (const c of chosen) {
+    if (!titles.has(c.section)) unknown.push(c.section);
+    const { sections, embedded: emb } = definitionsFor(index, c.section);
+    if (emb) embedded.push({ section: c.section, emb });
+    for (const d of sections) {
+      const m = merged.get(d.record.section);
+      if (m) { m.appliesTo.push(c.section); m.specificity = Math.min(m.specificity, d.specificity); }
+      else merged.set(d.record.section, { ...d, appliesTo: [c.section] });
+    }
+  }
+  const terms = findTerms(text, [...merged.values()], stats);
+  return { cites, chosen, merged, embedded, unknown, terms };
+}
+
+function render(r) {
+  const out = $("results");
+  out.replaceChildren();
+  const { cites } = r;
+  const s = cites.summary;
+  let headline;
+  if (s.kind === "amends_existing") headline = `This bill amends or repeals ${s.sections} existing section${s.sections === 1 ? "" : "s"}.`;
+  else if (s.kind === "new_act") headline = `This looks like a new act (${s.acts.join(", ")}). It cites no existing section to amend, so definitions it writes for itself govern it.`;
+  else if (s.kind === "references_only") headline = `This bill amends no section I could find, but mentions ${s.sections} existing section${s.sections === 1 ? "" : "s"}.`;
+  else headline = "No Nebraska statute sections were found in this text.";
+  out.append(el("h2", {}, headline));
+  if (cites.title) out.append(el("p", { class: "title" }, cites.title));
+  for (const w of cites.warnings) out.append(el("p", { class: "warn" }, w));
+  if (r.unknown.length) out.append(el("p", { class: "warn" }, `Not found in the statute index: ${r.unknown.join(", ")}. They may be repealed or mistyped.`));
+
+  if (r.chosen.length) {
+    const list = el("ul", { class: "sections" });
+    for (const c of r.chosen) {
+      const how = c.roles.includes("referenced") && c.roles.length === 1 ? "mentioned" : c.roles.filter((x) => x !== "referenced").join(", ").replace("_", " ");
+      list.append(el("li", {}, el("b", {}, c.section), " ", titles.get(c.section) || "(not in index)", " ", el("span", { class: "tag" }, how)));
+    }
+    out.append(el("h3", {}, "Sections"), list);
+  }
+
+  for (const { section, emb } of r.embedded)
+    out.append(el("p", { class: "note" }, `Section ${section} defines ${emb.terms.join(", ")} inside its own text (applies to ${emb.applies_to}).`));
+
+  out.append(el("h3", {}, `Defined terms found in the bill (${r.terms.length})`));
+  if (!r.terms.length) out.append(el("p", {}, "No defined terms from the governing definitions sections appear in the text."));
+  const common = r.terms.filter((t) => t.common);
+  for (const t of r.terms.filter((t) => !t.common)) out.append(termCard(t, r));
+  if (common.length) {
+    const d = el("details", {}, el("summary", {}, `${common.length} very common terms (defined in many places)`));
+    for (const t of common) d.append(termCard(t, r));
+    out.append(d);
+  }
+  out.append(el("h3", {}, `Governing definitions sections (${r.merged.size})`));
+  const gl = el("ul", { class: "sections" });
+  for (const m of [...r.merged.values()]) gl.append(el("li", {}, el("b", {}, m.record.section), " ", m.record.title, " — applies to ", m.label, m.inferred ? el("span", { class: "tag warnc" }, "scope inferred") : null));
+  out.append(gl);
+}
+
+function termCard(t, r) {
+  const d = el("details", { class: "term" }, el("summary", {}, el("b", {}, t.term), ` × ${t.count}`, t.definitions.length > 1 ? el("span", { class: "tag" }, `${t.definitions.length} definitions`) : null));
+  for (const def of t.definitions) {
+    const rec = def.record;
+    const box = el("div", { class: "def" }, el("p", {}, def.text));
+    box.append(el("p", { class: "src" }, `Section ${rec.section}, applies to ${def.label}`, def.inferred ? el("span", { class: "tag warnc" }, "scope inferred, not stated in the statute") : null));
+    if (rec.note) box.append(el("p", { class: "note" }, rec.note));
+    if (rec.scope.unless_context) box.append(el("p", { class: "src" }, "“Unless the context otherwise requires.”"));
+    for (const key of def.federal || []) {
+      const f = index.data.federal[key];
+      if (!f) continue;
+      box.append(el("div", { class: "fed" }, el("b", {}, f.cite || key), f.fetched ? [" ", f.heading || "", el("br"), f.text || ""] : " (text not downloaded)"));
+    }
+    d.append(box);
+  }
+  return d;
+}
+
+$("run").addEventListener("click", () => {
+  const raw = $("input").value;
+  if (!raw.trim()) return;
+  render(analyze(raw, $("refs").checked));
+});
+$("file").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  if (/\.pdf$/i.test(f.name)) { $("status").textContent = "PDF reading is not wired up yet. Paste the text for now."; return; }
+  $("input").value = await f.text();
+});
+load();

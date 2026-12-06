@@ -749,3 +749,17 @@ class CfrSectionSuffix(unittest.TestCase):
                           ("under 20 C.F.R. 404.1205 and more", "404.1205")]:
             cites = [c for c in federal.find_citations(text) if c["kind"] == "cfr"]
             self.assertEqual(cites[0]["section"], num, text)
+
+
+class EcfrDate(unittest.TestCase):
+    def test_each_title_uses_its_own_issue_date(self):
+        import federal, tempfile, json, pathlib
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "federal"
+            p.mkdir()
+            (p / "ecfr_titles.json").write_text(json.dumps({"meta": {"date": "2026-12-05"}, "titles": [
+                {"number": 7, "latest_issue_date": "2026-12-01", "up_to_date_as_of": "2026-12-05"},
+                {"number": 47, "latest_issue_date": "2026-12-04", "up_to_date_as_of": "2026-12-05"}]}))
+            self.assertEqual(federal.ecfr_date(d, "x", 7), "2026-12-01")
+            self.assertEqual(federal.ecfr_date(d, "x", 47), "2026-12-04")
+            self.assertEqual(federal.ecfr_date(d, "x", 99), "2026-12-05")
