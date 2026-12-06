@@ -21,6 +21,12 @@ import urllib.request
 from pathlib import Path
 
 USC_URL = "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title{title}-section{section}&num=0&edition=prelim"
+# Download sources, tried in order. govinfo (GPO) serves the latest annual edition and is friendlier to scripts;
+# uscode.house.gov serves the current release point but refused the 12/5 run.
+USC_SOURCES = [
+    "https://www.govinfo.gov/link/uscode/{title}/{section}?link-type=html",
+    USC_URL,
+]
 ECFR_TITLES = "https://www.ecfr.gov/api/versioner/v1/titles.json"
 ECFR_FULL = "https://www.ecfr.gov/api/versioner/v1/full/{date}/title-{title}.xml?{query}"
 ECFR_PAGE = "https://www.ecfr.gov/current/title-{title}/{where}"
@@ -213,8 +219,31 @@ def _clean(fragment):
     return [line for line in lines if line]
 
 
+_NOTES_LINE_RE = re.compile(
+    r"^(?:Editorial Notes|Statutory Notes|Notes|References in Text|Amendments|Prior Provisions|Codification|"
+    r"Effective Date|Short Title|Termination|Transfer of Functions|Change of Name|Historical and Revision Notes|"
+    r"\(?(?:[A-Z][a-z]+\.? )?\d+ Stat\. \d+)", re.I)
+
+
+def _parse_usc_by_text(page):
+    """Fallback reader for any U.S. Code HTML: the '§N.' heading line, then lines up to the notes."""
+    lines = _clean(page)
+    for i, line in enumerate(lines):
+        m = re.match(r"^§\s?\d+[A-Za-z]?(?:[–-]\d+[A-Za-z]?)?\.\s+\S", line)
+        if not m:
+            continue
+        body = []
+        for nxt in lines[i + 1:]:
+            if _NOTES_LINE_RE.match(nxt) or re.match(r"^§\s?\d", nxt):
+                break
+            body.append(nxt)
+        if body:
+            return line, body
+    return None, []
+
+
 def parse_usc_page(page):
-    """(heading, paragraphs) from a uscode.house.gov section page; (None, []) if not recognized."""
+    """(heading, paragraphs) from a U.S. Code section page (uscode.house.gov or govinfo); (None, []) if not recognized."""
     page = page.decode("utf-8", "replace") if isinstance(page, bytes) else page
     body = None
     m = re.search(r"<!--\s*field-start:statute\s*-->(.*?)<!--\s*field-end:statute\s*-->", page, re.S)
@@ -227,8 +256,10 @@ def parse_usc_page(page):
     head = re.search(r'<h3[^>]*class="section-head"[^>]*>(.*?)</h3>', page, re.S)
     heading = " ".join(_clean(head.group(1))) if head else None
     if body is None:
-        return heading, []
+        return _parse_usc_by_text(page)
     paragraphs = _clean(re.sub(r'<h3[^>]*class="section-head".*?</h3>', "", body, flags=re.S))
+    if not paragraphs:
+        return _parse_usc_by_text(page)
     return heading, paragraphs
 
 
@@ -237,7 +268,7 @@ def parse_cfr_xml(xml):
     xml = xml.decode("utf-8", "replace") if isinstance(xml, bytes) else xml
     head = re.search(r"<HEAD>(.*?)</HEAD>", xml, re.S)
     heading = " ".join(_clean(head.group(1))) if head else None
-    paras = [" ".join(_clean(p)) for p in re.findall(r"<P\b[^>]*>(.*?)</P>", xml, re.S)]
+    paras = [" ".join(_clean(p)) for p in re.findall(r"<(P|FP|NOTE|EXTRACT)\b[^>]*>(.*?)</\1>", xml, re.S) for p in [p[1]]]
     return heading, [p for p in paras if p]
 
 

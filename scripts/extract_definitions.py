@@ -689,10 +689,22 @@ def cmd_federal(args):
     (Path(args.raw) / "federal" / "cfr").mkdir(parents=True, exist_ok=True)
     fetcher = Fetcher(args.raw, args.delay)
     date = None
+    blocked = set()  # a source that refuses us (HTTP 403/429) is skipped for the rest of the run
     for i, cite in enumerate(wanted, 1):
         if cite["kind"] == "usc":
-            url, path = cite["url"], federal.usc_path(args.raw, cite["title"], cite["section"])
-            fetcher.get_to(url, path)
+            path = federal.usc_path(args.raw, cite["title"], cite["section"])
+            for n, pattern in enumerate(federal.USC_SOURCES):
+                if n in blocked or path.exists():
+                    continue
+                url = pattern.format(title=cite["title"], section=cite["section"])
+                try:
+                    body = fetcher.get_to(url, path)
+                except Blocked as exc:
+                    blocked.add(n)
+                    print(f"  {url.split('/')[2]} refused the download ({exc}); trying the next source", flush=True)
+                    continue
+                if body is not None and not federal.parse_usc_page(body)[1]:
+                    path.replace(path.with_suffix(".unread.html"))  # keep for diagnosis, try the next source
         else:
             try:
                 date = date or federal.ecfr_date(args.raw, USER_AGENT)

@@ -722,3 +722,20 @@ class FederalActTable(unittest.TestCase):
         import federal
         c = federal.find_citations("as defined in section 1905(l)(2)(B) of the federal Social Security Act, 42 U.S.C. 1396d(l)(2)(B)")
         self.assertEqual([x["key"] for x in c], ["usc:42:1396d"])
+
+
+class FederalSources(unittest.TestCase):
+    def test_text_fallback_for_any_us_code_html(self):
+        import federal
+        page = ("<html><body><div>Title 42 - THE PUBLIC HEALTH AND WELFARE</div><h3>§1320c–1. Definition of quality improvement organization</h3>"
+                "<p>The term “quality improvement organization” means an entity which—</p><p>(1) is either a voluntary association;</p>"
+                "<p>(2) includes a representative of consumers.</p><h4>Editorial Notes</h4><p>Amendments</p></body></html>")
+        heading, paras = federal.parse_usc_page(page)
+        self.assertEqual(heading, "§1320c–1. Definition of quality improvement organization")
+        self.assertEqual(len(paras), 3)
+        self.assertEqual(federal.USC_SOURCES[0].format(title="42", section="1396d"),
+                         "https://www.govinfo.gov/link/uscode/42/1396d?link-type=html")
+
+    def test_cfr_fp_paragraphs(self):
+        import federal
+        self.assertEqual(federal.parse_cfr_xml("<HEAD>§ 26.301 Terms.</HEAD><FP>Licensee means a person.</FP>")[1], ["Licensee means a person."])
