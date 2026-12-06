@@ -441,8 +441,14 @@ def build(raw_dir, overrides_path=DEFAULT_OVERRIDES):
                     scope.update(type="act", act_name=entry["name"], ranges=entry["ranges"], resolution="act_table")
                     break
             else:
-                scope.update(type="unparsed")
-                scope["notes"].append("'this act' could not be matched to an act range")
+                fallback = scope.get("fallback_act")
+                if fallback:
+                    scope.update(type="act", act_name=fallback["act_name"], ranges=fallback["ranges"], resolution="act_table")
+                    scope["notes"].append("no act contains this section; the act named in the text was used")
+                else:
+                    scope.update(type="unparsed")
+                    scope["notes"].append("'this act' could not be matched to an act range")
+        scope.pop("fallback_act", None)
 
         # chapter-wide scope: fill the range from the section index
         if scope["type"] == "chapter":

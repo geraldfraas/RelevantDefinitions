@@ -765,6 +765,34 @@ class EcfrDate(unittest.TestCase):
             self.assertEqual(federal.ecfr_date(d, "x", 99), "2026-12-05")
 
 
+class ScopeFixes(unittest.TestCase):
+    TABLE = {
+        nelaws.norm_act_name("Health Care Facility Licensure Act"): {"name": "Health Care Facility Licensure Act", "ranges": [["71-401", "71-462"]]},
+        nelaws.norm_act_name("Pharmacy Practice Act"): {"name": "Pharmacy Practice Act", "ranges": [["38-2801", "38-28,111"]]},
+        nelaws.norm_act_name("Uniform Credentialing Act"): {"name": "Uniform Credentialing Act", "ranges": [["38-101", "38-1,148"]]},
+        nelaws.norm_act_name("Cosmetology Practice Act"): {"name": "Cosmetology Practice Act", "ranges": [["38-1001", "38-10,172"]]},
+    }
+
+    def page(self, section, text):
+        return {"section": section, "title": "Terms, defined.", "paragraphs": [text]}
+
+    def test_act_named_inside_a_definition_is_not_the_scope(self):
+        s = nelaws.parse_scope(self.page("71-8219", "Hospital means a health care facility licensed under the Health Care Facility Licensure Act."), self.TABLE)
+        self.assertEqual(s["resolution"], "this_act")
+        self.assertEqual(s["fallback_act"]["act_name"], "Health Care Facility Licensure Act")
+
+    def test_lead_in_still_names_the_scope(self):
+        s = nelaws.parse_scope(self.page("38-2801", "For purposes of the Pharmacy Practice Act, unless the context otherwise requires: (1) Board means the board;"), self.TABLE)
+        self.assertEqual(s["type"], "act")
+        self.assertEqual(s["act_name"], "Pharmacy Practice Act")
+
+    def test_x_act_and_elsewhere_in_y_act_covers_both(self):
+        s = nelaws.parse_scope(self.page("38-1004", "For purposes of the Cosmetology Practice Act and elsewhere in the Uniform Credentialing Act, unless the context otherwise requires, the definitions found in sections 38-1005 to 38-1056 apply."), self.TABLE)
+        self.assertEqual(s["type"], "pointer")
+        self.assertIn(["38-1001", "38-10,172"], s["ranges"])
+        self.assertIn(["38-101", "38-1,148"], s["ranges"])
+
+
 class FederalManualText(unittest.TestCase):
     def test_hand_supplied_text_fills_a_citation_that_cannot_be_downloaded(self):
         import federal, tempfile
