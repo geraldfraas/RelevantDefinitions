@@ -710,7 +710,7 @@ def cmd_federal(args):
                     path.replace(path.with_suffix(".unread.html"))  # keep for diagnosis, try the next source
         else:
             try:
-                date = date or federal.ecfr_date(args.raw, USER_AGENT)
+                date = federal.ecfr_date(args.raw, USER_AGENT, cite["title"])
             except Exception as exc:  # noqa: BLE001
                 fetcher.failures.append((federal.ECFR_TITLES, str(exc)))
                 print("FAIL eCFR titles list:", exc)
