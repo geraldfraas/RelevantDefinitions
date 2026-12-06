@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relevant Definitions</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d2330;--mute:#5d6577;--line:#d9d6cc;--card:#fff;--acc:#1f4e79;--warn:#8a5a00;--warnbg:#fff4d6}
+@media (prefers-color-scheme:dark){:root{--bg:#14171f;--fg:#e6e8ee;--mute:#9aa3b5;--line:#2c3242;--card:#1b1f2a;--acc:#8fbce6;--warn:#f0c36a;--warnbg:#3a2f12}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Georgia,serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 64px}
+h1{margin:0 0 4px;font-size:1.7rem}h2{font-size:1.2rem}h3{margin-top:28px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.lede,#status,.src{color:var(--mute);font-size:.9rem}
+textarea{width:100%;min-height:200px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);font:14px/1.4 ui-monospace,monospace}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0}
+button{background:var(--acc);color:var(--bg);border:0;border-radius:6px;padding:8px 18px;font:inherit;cursor:pointer}button:disabled{opacity:.5}
+.title{font-style:italic}.warn{background:var(--warnbg);color:var(--warn);padding:6px 10px;border-radius:6px}
+.note{color:var(--mute);border-left:3px solid var(--line);padding-left:10px}
+ul.sections{padding-left:18px}.tag{margin-left:8px;font:.72rem sans-serif;border:1px solid var(--line);border-radius:10px;padding:1px 8px;color:var(--mute)}.tag.warnc{color:var(--warn);border-color:var(--warn)}
+details.term{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:8px 0}summary{cursor:pointer}
+.def{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}.fed{background:var(--bg);padding:8px;margin-top:6px;font-size:.88rem;white-space:pre-wrap}
+footer{margin-top:40px;color:var(--mute);font-size:.82rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Relevant Definitions</h1>
+<p class="lede">Paste a Nebraska bill or draft. It finds the sections of law the bill amends and shows the statutory definitions that govern the bill's terms. Everything runs in your browser; nothing is uploaded.</p>
+<textarea id="input" placeholder="Paste bill text here, or choose a text file below"></textarea>
+<div class="bar">
+<input type="file" id="file" accept=".txt,.pdf,text/plain,application/pdf">
+<label><input type="checkbox" id="refs"> Include sections the bill only mentions</label>
+<button id="run" disabled>Find definitions</button>
+</div>
+<p id="status">Loading statutes…</p>
+<div id="results" aria-live="polite"></div>
+<footer>Research aid, not legal advice. Definitions are read from the Nebraska Legislature's published statutes; where a scope was inferred rather than stated, it is labeled. Check the statute before relying on it.</footer>
+</main>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
