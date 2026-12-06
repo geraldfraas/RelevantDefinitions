@@ -1,11 +1,11 @@
 import { normalize } from "./normalize.js";
 import { detectCitations } from "./sections.js";
-import { buildIndex, definitionsFor } from "./scope.js";
-import { findTerms, termStats } from "./terms.js";
+import { buildIndex, definitionsFor, scopeLabel } from "./scope.js";
+import { findTerms, termStats, resolveSameAs } from "./terms.js";
 import { pdfToText } from "./pdf.js";
 
 const $ = (id) => document.getElementById(id);
-let index, stats, titles;
+let index, stats, titles, freq = new Map();
 
 function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
@@ -48,6 +48,10 @@ async function load() {
     const data = JSON.parse(await readWithProgress(res));
     index = buildIndex(data);
     stats = termStats(data);
+    try { // how often each word appears in the statutes; optional
+      const f = await fetch("data/term_frequency.json");
+      if (f.ok) freq = new Map(Object.entries(await f.json()));
+    } catch { /* the page works without it */ }
     titles = new Map();
     for (const ch of Object.values(data.section_index)) for (const [s, , t] of ch) titles.set(s, t);
     $("status").textContent = `Statutes current through ${data.meta.latest_effective_date}. ${data.definition_sections.length.toLocaleString()} definitions sections loaded.`;
@@ -74,7 +78,7 @@ export function analyze(raw, includeReferenced) {
       else merged.set(d.record.section, { ...d, appliesTo: [c.section] });
     }
   }
-  const terms = findTerms(text, [...merged.values()], stats);
+  const terms = findTerms(text, [...merged.values()], stats, undefined, freq);
   return { cites, chosen, merged, embedded, unknown, terms };
 }
 
@@ -110,7 +114,8 @@ function render(r) {
   const common = r.terms.filter((t) => t.common);
   for (const t of r.terms.filter((t) => !t.common)) out.append(termCard(t, r));
   if (common.length) {
-    const d = el("details", {}, el("summary", {}, `${common.length} very common terms (defined in many places)`));
+    const d = el("details", {}, el("summary", {}, `${common.length} very common words (they also have a defined meaning)`),
+      el("p", { class: "note" }, "These words appear throughout the statutes, usually in their ordinary sense. The definition applies only where the bill uses the word in the defined sense."));
     for (const t of common) d.append(termCard(t, r));
     out.append(d);
   }
@@ -127,6 +132,16 @@ function termCard(t, r) {
     const box = el("div", { class: "def" }, el("p", {}, def.text));
     box.append(el("p", { class: "src" }, `Section ${rec.section}, applies to ${def.label}`, def.inferred ? el("span", { class: "tag warnc" }, "scope inferred, not stated in the statute") : null));
     if (rec.note) box.append(el("p", { class: "note" }, rec.note));
+    for (const step of resolveSameAs(index, def, scopeLabel)) {
+      if (!step.found) {
+        box.append(el("p", { class: "note" }, `Refers to section ${step.section}, which is not a definitions section in this data. Look it up in the statute.`));
+        continue;
+      }
+      const inner = el("div", { class: "same" }, el("p", { class: "src" }, `Same meaning as section ${step.section}, which applies to ${step.label}:`), el("p", {}, step.text));
+      if (step.inferred) inner.append(el("p", { class: "src" }, el("span", { class: "tag warnc" }, "scope inferred, not stated in the statute")));
+      if (step.note) inner.append(el("p", { class: "note" }, step.note));
+      box.append(inner);
+    }
     if (rec.scope.unless_context) box.append(el("p", { class: "src" }, "“Unless the context otherwise requires.”"));
     for (const key of def.federal || []) {
       const f = index.data.federal[key];

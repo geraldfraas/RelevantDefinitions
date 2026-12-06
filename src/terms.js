@@ -25,7 +25,10 @@ function variants(lower) {
 
 // applicable: [{record, specificity, label, inferred}] from definitionsFor(...).sections
 // returns [{term, matched:[...], count, first, definitions:[{term, text, record, label, inferred, specificity, federal}]}]
-export function findTerms(text, applicable, stats = new Map(), commonAt = 12) {
+export const COMMON_DEFINED_IN = 12; // defined in this many places or more
+export const COMMON_SECTIONS = 1000; // single word that appears in this many statute sections or more
+
+export function findTerms(text, applicable, stats = new Map(), commonAt = COMMON_DEFINED_IN, freq = new Map()) {
   const byTerm = new Map();
   for (const a of applicable)
     for (const t of a.record.terms) {
@@ -51,7 +54,39 @@ export function findTerms(text, applicable, stats = new Map(), commonAt = 12) {
   return [...found.values()]
     .map((f) => {
       const defs = byTerm.get(f.key).sort((a, b) => a.specificity - b.specificity);
-      return { term: defs[0].term, matched: [...f.matched], count: f.count, first: f.first, definitions: defs, common: (stats.get(f.key) || 0) >= commonAt };
+      return { term: defs[0].term, matched: [...f.matched], count: f.count, first: f.first, definitions: defs, common: (stats.get(f.key) || 0) >= commonAt || (freq.get(f.key) || 0) >= COMMON_SECTIONS, sections: freq.get(f.key) || 0 };
     })
     .sort((a, b) => Number(a.common) - Number(b.common) || a.first - b.first);
+}
+
+// "Pharmacy has the same meaning as defined in section 71-425" points to another definition.
+// Returns that definition (following a chain of such pointers), so the page can show it in place.
+const POINTER = /\b(?:same\s+meaning|meaning\s+(?:found|given|provided|stated|set\s+forth|ascribed)|(?:as\s+)?(?:such\s+term\s+is\s+)?defined)\b[^;.]{0,80}?\bsections?\s+(\d{1,3}-\d{1,4}(?:,\d{1,4})?(?:\.\d{1,3})?)/i;
+
+export function pointerTarget(text) {
+  if (!text || text.length > 220) return null; // a long definition that merely mentions a section is not a pointer
+  const m = text.match(POINTER);
+  return m ? m[1] : null;
+}
+
+// "Agent or insurance agent" -> ["agent or insurance agent", "agent", "insurance agent"], singular forms,
+// so "Cigarettes" finds "Cigarette" and "Rule" finds "Rule or regulation".
+function pieces(term) {
+  const lower = term.toLowerCase().trim();
+  const parts = [lower, ...lower.split(/\s+or\s+|,\s*(?:or\s+)?/).map((s) => s.trim())].filter((s) => s.length > 1);
+  return [...new Set(parts.map((s) => s.replace(/(?:ies)$/, "y").replace(/(?<=[^s])s$/, "")))];
+}
+
+// index: from buildIndex (index.bySection). Returns [{section, term, text, label, inferred, note, found}] outermost first.
+export function resolveSameAs(index, def, scopeLabelOf, depth = 0, seen = new Set()) {
+  const target = pointerTarget(def.text);
+  if (!target || depth >= 3 || seen.has(target)) return [];
+  seen.add(target);
+  const rec = index.bySection.get(target);
+  if (!rec) return [{ section: target, found: false }];
+  const want = pieces(def.term || "");
+  const hit = rec.terms.find((t) => pieces(t.term).some((p) => want.includes(p))) || (rec.terms.length === 1 ? rec.terms[0] : null);
+  if (!hit) return [{ section: target, found: false, record: rec }];
+  const step = { section: target, found: true, term: hit.term, text: hit.text, record: rec, label: scopeLabelOf ? scopeLabelOf(rec) : "", inferred: Boolean(rec.scope.inferred), note: rec.note || null, federal: hit.federal || null };
+  return [step, ...resolveSameAs(index, { term: hit.term, text: hit.text }, scopeLabelOf, depth + 1, seen)];
 }
