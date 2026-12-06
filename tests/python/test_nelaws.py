@@ -763,3 +763,21 @@ class EcfrDate(unittest.TestCase):
             self.assertEqual(federal.ecfr_date(d, "x", 7), "2026-12-01")
             self.assertEqual(federal.ecfr_date(d, "x", 47), "2026-12-04")
             self.assertEqual(federal.ecfr_date(d, "x", 99), "2026-12-05")
+
+
+class FederalManualText(unittest.TestCase):
+    def test_hand_supplied_text_fills_a_citation_that_cannot_be_downloaded(self):
+        import federal, tempfile
+        data = {"definition_sections": [{"section": "28-1213", "terms": [
+            {"term": "x", "text": "pursuant to 10 U.S.C. 4684(2), as such sections existed on March 7, 2006"}]}]}
+        manual = {"usc:10:4684": {"heading": "§4684. Surplus", "text": "Subject to regulations...", "source": "2012 edition"}}
+        with tempfile.TemporaryDirectory() as raw:
+            table = federal.attach(data, raw, manual)
+        entry = table["usc:10:4684"]
+        self.assertTrue(entry["fetched"])
+        self.assertEqual(entry["text"], {"": "Subject to regulations..."})
+        self.assertEqual(entry["source"], "2012 edition")
+
+    def test_shipped_manual_file_loads(self):
+        import federal
+        self.assertIn("usc:10:4684", federal.load_manual())
