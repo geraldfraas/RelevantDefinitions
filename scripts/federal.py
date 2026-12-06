@@ -35,7 +35,7 @@ PLAW_URL = "https://www.govinfo.gov/link/plaw/{congress}/public/{number}"
 _SUB = r"(?P<sub>(?:\([0-9A-Za-z]{1,4}\))*)"
 _USC_RE = re.compile(
     r"\b(?P<title>\d{1,2})\s+U\.\s?S\.\s?C\.(?:\s?A\.)?\s*(?:§+\s*|sections?\s+|Sec\.\s*)?"
-    r"(?P<section>\d+[a-z]?(?:-\d+[a-z]?)?)" + _SUB + r"(?P<seq>\s+et\s+seq\.?)?")
+    r"(?P<section>\d+[a-z]{0,3}(?:-\d+[a-z]{0,3})?)" + _SUB + r"(?P<seq>\s+et\s+seq\.?)?")
 _USC_TITLE_RE = re.compile(r"\bTitle\s+(?P<title>\d{1,2})\s+of\s+the\s+United\s+States\s+Code\b", re.I)
 _IRC_RE = re.compile(
     r"\bsections?\s+(?P<section>\d+[A-Z]?(?:-\d+)?)" + _SUB +
@@ -409,10 +409,13 @@ def attach(data, raw, manual=None):
             entry["fetched"] = False
         hand = manual.get(key)
         if hand and not entry.get("fetched"):
-            entry["fetched"] = True
-            entry["heading"] = hand.get("heading")
-            entry["text"] = {"": hand["text"]}
             entry["source"] = hand.get("source")
-            entry["note"] = hand.get("note") or "text supplied by hand"
+            if hand.get("text"):
+                entry["fetched"] = True
+                entry["heading"] = hand.get("heading")
+                entry["text"] = {"": hand["text"]}
+                entry["note"] = hand.get("note") or "text supplied by hand"
+            else:  # nothing to show, but say why (for example: omitted from the Code)
+                entry["note"] = hand.get("note")
     data["federal"] = dict(sorted(table.items()))
     return data["federal"]

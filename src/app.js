@@ -146,7 +146,7 @@ function termCard(t, r) {
     for (const key of def.federal || []) {
       const f = index.data.federal[key];
       if (!f) continue;
-      box.append(el("div", { class: "fed" }, el("b", {}, f.cite || key), f.fetched ? [" ", f.heading || "", el("br"), Object.values(f.text || {}).join("\n\n"), f.note ? el("div", { class: "src" }, f.note + (f.source ? " Source: " + f.source + "." : "")) : null] : " (text not downloaded)"));
+      box.append(el("div", { class: "fed" }, el("b", {}, f.cite || key), f.fetched ? [" ", f.heading || "", el("br"), Object.values(f.text || {}).join("\n\n"), f.note ? el("div", { class: "src" }, f.note + (f.source ? " Source: " + f.source + "." : "")) : null] : [" (text not downloaded)", f.note ? el("div", { class: "src" }, f.note) : null]));
     }
     d.append(box);
   }

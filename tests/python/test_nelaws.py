@@ -809,3 +809,24 @@ class FederalManualText(unittest.TestCase):
     def test_shipped_manual_file_loads(self):
         import federal
         self.assertIn("usc:10:4684", federal.load_manual())
+
+
+class UscSectionLetters(unittest.TestCase):
+    def test_sections_with_two_letters_are_kept_whole(self):
+        import federal
+        for text, sec in [("defined in 7 U.S.C. 950bb(b)(1), as such section existed", "950bb"),
+                          ("under 42 U.S.C. 1396r-8 and more", "1396r-8"),
+                          ("an act, 12 U.S.C. 1141j;", "1141j")]:
+            cites = [c for c in federal.find_citations(text) if c["kind"] == "usc"]
+            self.assertEqual(cites[0]["section"], sec, text)
+
+
+class FederalManualNoteOnly(unittest.TestCase):
+    def test_note_only_entry_explains_without_inventing_text(self):
+        import federal, tempfile
+        data = {"definition_sections": [{"section": "76-1221", "terms": [{"term": "x", "text": "under 42 U.S.C. 12821, as amended; or"}]}]}
+        manual = {"usc:42:12821": {"note": "Omitted from the Code.", "source": "Cornell LII"}}
+        with tempfile.TemporaryDirectory() as raw:
+            entry = federal.attach(data, raw, manual)["usc:42:12821"]
+        self.assertFalse(entry["fetched"])
+        self.assertEqual(entry["note"], "Omitted from the Code.")
