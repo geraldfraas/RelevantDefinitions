@@ -474,6 +474,14 @@ def parse_scope(page, act_table):
         chapter = _CHAPTER_SCOPE_RE.search(before)
         act = _ACT_NAME_RE.search(before) or _ACT_NAME_RE.search(lead)
         entry, name = _resolve_act(act.group(1) if act else None, before or lead, act_table)
+        elsewhere = re.search(r"\band\s+elsewhere\s+in\b", before, re.I)
+        if elsewhere:
+            # "For purposes of the X Act and elsewhere in the Y Act": both acts, not only one of them
+            first, first_name = _resolve_act(None, before[: elsewhere.start()], act_table)
+            second, second_name = _resolve_act(None, before[elsewhere.end():], act_table)
+            if first and second and first["ranges"] and second["ranges"] and first is not second:
+                entry = {"name": second["name"], "ranges": first["ranges"] + [r for r in second["ranges"] if r not in first["ranges"]]}
+                name = f"{first_name} and {second_name}"
         if explicit:
             result.update(ranges=parse_section_list(explicit.group("list")), resolution="explicit",
                           applies_as="sections")
@@ -526,6 +534,15 @@ def parse_scope(page, act_table):
 
     act = _ACT_NAME_RE.search(window if intro else lead) or _ACT_NAME_RE.search(lead)
     entry, name = _resolve_act(act.group(1) if act else None, window if intro else lead, act_table)
+    if entry and entry["ranges"] and not intro:
+        # No "For purposes of" lead-in: an act named inside the definition ("a facility licensed under the
+        # Health Care Facility Licensure Act") is not the scope. Use the act that contains this section;
+        # the named act is kept only as a fallback if no act contains it (see extract_definitions).
+        result["type"] = "act"
+        result["resolution"] = "this_act"
+        result["notes"].append("no scope lead-in; act named in the text is not taken as the scope")
+        result["fallback_act"] = {"act_name": name, "ranges": entry["ranges"]}
+        return result
     if act or entry:
         result["act_name"] = name
         if entry and entry["ranges"]:
