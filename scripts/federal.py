@@ -42,7 +42,7 @@ _IRC_RE = re.compile(
     r"(?:\s+(?:and|or)\s+\([0-9a-z]+\))?\s+of\s+the\s+(?:federal\s+)?Internal\s+Revenue\s+Code\b")
 _CFR_RE = re.compile(
     r"\b(?P<title>\d{1,2})\s+C\.\s?F\.\s?R\.\s*(?:§+\s*)?(?:(?P<partword>parts?)\s+)?"
-    r"(?P<num>\d+(?:\.\d+[a-z]?)?)" + _SUB)
+    r"(?P<num>\d+(?:\.\d+[A-Za-z]?(?:-\d+[A-Za-z]?(?!\.\d))*)?)" + _SUB)
 _CFR_TITLE_RE = re.compile(r"\bTitle\s+(?P<title>\d{1,2})\s+of\s+the\s+Code\s+of\s+Federal\s+Regulations\b", re.I)
 _PL_RE = re.compile(r"\b(?:Public\s+Law|Pub\.\s?L\.)\s+(?:No\.\s+)?(?P<congress>\d{2,3})-(?P<number>\d{1,4})\b")
 _ACT_SECTION_RE = re.compile(
@@ -350,8 +350,23 @@ def load_federal(raw, cite):
             "clipped": clipped, "subsection_found": bool(part) if cite.get("subsection") else None}
 
 
-def attach(data, raw):
+DEFAULT_MANUAL = Path(__file__).resolve().parent.parent / "data" / "federal_manual.json"
+
+
+def load_manual(path=DEFAULT_MANUAL):
+    """Text supplied by hand for citations that cannot be downloaded, keyed by citation key.
+
+    For example a section the statute cites "as it existed on" a past date that the current code no
+    longer carries. Each entry: heading, text, source, optional note. Never overrides a download."""
+    path = Path(path)
+    if not path.exists():
+        return {}
+    return {k: v for k, v in json.loads(path.read_text(encoding="utf-8")).items() if not k.startswith("_")}
+
+
+def attach(data, raw, manual=None):
     """Add citations to each term (term['federal'] = [keys]) and data['federal'] = {key: citation + text}."""
+    manual = load_manual() if manual is None else manual
     table = {}
     for record in data["definition_sections"]:
         for term in record["terms"]:
@@ -392,5 +407,12 @@ def attach(data, raw):
                 entry["fetched"] = False
         else:
             entry["fetched"] = False
+        hand = manual.get(key)
+        if hand and not entry.get("fetched"):
+            entry["fetched"] = True
+            entry["heading"] = hand.get("heading")
+            entry["text"] = {"": hand["text"]}
+            entry["source"] = hand.get("source")
+            entry["note"] = hand.get("note") or "text supplied by hand"
     data["federal"] = dict(sorted(table.items()))
     return data["federal"]

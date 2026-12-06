@@ -741,6 +741,16 @@ class FederalSources(unittest.TestCase):
         self.assertEqual(federal.parse_cfr_xml("<HEAD>§ 26.301 Terms.</HEAD><FP>Licensee means a person.</FP>")[1], ["Licensee means a person."])
 
 
+class CfrSectionSuffix(unittest.TestCase):
+    def test_hyphen_suffix_is_kept(self):
+        import federal
+        for text, num in [("in accordance with 17 C.F.R. 270.2a-7, any broker", "270.2a-7"),
+                          ("and 26 C.F.R. 1.45D-1. A business", "1.45D-1"),
+                          ("under 20 C.F.R. 404.1205 and more", "404.1205")]:
+            cites = [c for c in federal.find_citations(text) if c["kind"] == "cfr"]
+            self.assertEqual(cites[0]["section"], num, text)
+
+
 class EcfrDate(unittest.TestCase):
     def test_each_title_uses_its_own_issue_date(self):
         import federal, tempfile, json, pathlib
@@ -753,3 +763,21 @@ class EcfrDate(unittest.TestCase):
             self.assertEqual(federal.ecfr_date(d, "x", 7), "2026-12-01")
             self.assertEqual(federal.ecfr_date(d, "x", 47), "2026-12-04")
             self.assertEqual(federal.ecfr_date(d, "x", 99), "2026-12-05")
+
+
+class FederalManualText(unittest.TestCase):
+    def test_hand_supplied_text_fills_a_citation_that_cannot_be_downloaded(self):
+        import federal, tempfile
+        data = {"definition_sections": [{"section": "28-1213", "terms": [
+            {"term": "x", "text": "pursuant to 10 U.S.C. 4684(2), as such sections existed on March 7, 2006"}]}]}
+        manual = {"usc:10:4684": {"heading": "§4684. Surplus", "text": "Subject to regulations...", "source": "2012 edition"}}
+        with tempfile.TemporaryDirectory() as raw:
+            table = federal.attach(data, raw, manual)
+        entry = table["usc:10:4684"]
+        self.assertTrue(entry["fetched"])
+        self.assertEqual(entry["text"], {"": "Subject to regulations..."})
+        self.assertEqual(entry["source"], "2012 edition")
+
+    def test_shipped_manual_file_loads(self):
+        import federal
+        self.assertIn("usc:10:4684", federal.load_manual())
