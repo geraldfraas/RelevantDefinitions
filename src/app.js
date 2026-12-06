@@ -17,11 +17,35 @@ function el(tag, attrs = {}, ...kids) {
   return e;
 }
 
+// Shows how much of the statute data has arrived; the file is large (about 2 MB on GitHub Pages, which
+// compresses it, and about 10 MB from a plain local preview).
+async function readWithProgress(res) {
+  const total = Number(res.headers.get("Content-Length")) || 0;
+  if (!res.body || !res.body.getReader) return res.text();
+  const reader = res.body.getReader();
+  const chunks = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    got += value.length;
+    const mb = (n) => (n / 1048576).toFixed(1);
+    $("status").textContent = `Loading statutes… ${mb(got)}${total ? " of " + mb(total) : ""} MB`;
+  }
+  $("status").textContent = "Preparing statutes…";
+  await new Promise((r) => setTimeout(r)); // let the message paint before parsing
+  const all = new Uint8Array(got);
+  let at = 0;
+  for (const c of chunks) { all.set(c, at); at += c.length; }
+  return new TextDecoder().decode(all);
+}
+
 async function load() {
   try {
     const res = await fetch("data/definitions.json");
     if (!res.ok) throw new Error(res.status);
-    const data = await res.json();
+    const data = JSON.parse(await readWithProgress(res));
     index = buildIndex(data);
     stats = termStats(data);
     titles = new Map();
