@@ -38,3 +38,14 @@ test("fast on the real data and a long bill", () => {
   assert.ok(performance.now() - t < 1500, "took " + (performance.now() - t));
   assert.ok(hits.some((h) => h.key === "hospital"));
 });
+
+import { standalone } from "../../src/elsewhere.js";
+test("a one-word term inside a longer phrase is not standalone", () => {
+  const s = "(a) A hospital; (b) a school-based health center; the Indian Health Service and Medicaid Services; a medical home;";
+  const at = (w, n = 0) => { let i = -1; for (let k = 0; k <= n; k++) i = s.indexOf(w, i + 1); return [i, i + w.length]; };
+  assert.equal(standalone(s, ...at("hospital")), true);
+  assert.equal(standalone(s, ...at("center")), false);
+  assert.equal(standalone(s, ...at("Indian")), false);
+  assert.equal(standalone(s, ...at("Medicaid")), false);
+  assert.equal(standalone(s, ...at("home")), false);
+});

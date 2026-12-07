@@ -162,7 +162,7 @@ function renderSegment(seg, includeReferenced, marks) {
   spans.sort((x, y) => x.a - y.a);
 
   const body = el("div", { class: "segtext" });
-  for (const ch of chunks(seg.text)) {
+  for (const ch of joinAcross(chunks(seg.text), spans)) {
     const holder = el("div", { class: "inline-defs" });
     body.append(renderChunk(seg.text, ch, spans, marks, holder), holder);
   }
@@ -202,6 +202,16 @@ function renderSegment(seg, includeReferenced, marks) {
     }
   }
   return box;
+}
+
+// A marked span is never split across two display lines.
+function joinAcross(list, spans) {
+  const out = [];
+  for (const c of list) {
+    const prev = out[out.length - 1];
+    if (prev && spans.some((s) => s.a < prev.end && s.b > c.start && s.a < c.start)) { prev.end = c.end; prev.text += c.text; } else out.push({ ...c });
+  }
+  return out;
 }
 
 // One chunk of the bill text, with marked words as buttons and PDF redline marks as <ins> and <del>.
@@ -246,7 +256,10 @@ function billDefCard(d, r) {
   wrap.append(el("p", {}, d.number ? `${d.number} ${d.text}` : d.text));
   const key = normTerm(d.term);
   const current = r && r.terms.find((t) => normTerm(t.term) === key);
-  if (current) {
+  const flat = (s) => s.replace(/^\(\d+\)\s+(?:\(\d+\)\s+)?/, "").replace(/\s+/g, " ").trim().replace(/[;.]$/, "");
+  if (current && current.definitions.every((x) => flat(x.text || "") === flat(d.text))) {
+    wrap.append(el("p", { class: "src" }, `Same wording as current law (section ${current.definitions[0].record ? current.definitions[0].record.section : "in the governing section"}): unchanged.`));
+  } else if (current) {
     wrap.append(el("p", { class: "src" }, "Current law, for comparison:"), defBlocks(current));
   } else {
     wrap.append(el("p", { class: "src" }, "No existing definition of this term governs the statutes this part cites, so this appears to be new."));

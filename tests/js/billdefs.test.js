@@ -33,3 +33,9 @@ test("state and federal pointers are found with the phrase they define", () => {
   assert.equal(f.sub, "(l)(2)(B)");
   assert.equal(f.phrase, "federally qualified health center");
 });
+
+test("a definition ends at 'and (10)' even without a semicolon-capital split", () => {
+  const d = findBillDefinitions("(9) Sponsoring facility means: (a) A hospital; (f) A program, as such acts existed on January 1, 2010; and (10) Waiver means the waiver of applicability.");
+  assert.deepEqual(d.map((x) => x.term), ["Sponsoring facility", "Waiver"]);
+  assert.doesNotMatch(d[0].text, /Waiver/);
+});

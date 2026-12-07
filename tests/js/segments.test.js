@@ -36,3 +36,8 @@ test("chunks cover the text in order", () => {
   assert.ok(c.length >= 2);
   assert.equal(c.map((x) => x.text).join(" ").replace(/\s+/g, " "), text);
 });
+
+test("U.S.C. is not a sentence end", () => {
+  const t = "(c) A federally qualified health center as defined in section 1905(l)(2)(B) of the federal Social Security Act, 42 U.S.C. 1396d(l)(2)(B), as such act existed; (d) next";
+  assert.ok(!chunks(t).some((c) => /U\.S\.C\.$/.test(c.text)));
+});

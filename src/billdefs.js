@@ -23,8 +23,8 @@ export function findBillDefinitions(text) {
   for (let i = 0; i < found.length; i++) {
     const rest = text.slice(found[i].start);
     // ends at the next numbered list item that starts a new defined term, or the end
-    const nextItem = rest.slice(1).search(/;\s+\(\d+\)\s+(?:\(\d+\)\s+)?[A-Z]/);
-    const end = nextItem >= 0 ? found[i].start + 1 + nextItem + 1 : text.length;
+    const nextItem = rest.slice(1).search(/(?:;|;\s+and|\.)\s+\(\d+\)\s+(?:\(\d+\)\s+)?[A-Z]/);
+    const end = nextItem >= 0 ? found[i].start + 1 + nextItem + (rest.slice(1 + nextItem).match(/^(?:;|;\s+and|\.)/)[0].length) : text.length;
     found[i].end = end;
     found[i].text = text.slice(found[i].start, end).trim();
   }
