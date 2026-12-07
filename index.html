@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Relevant Definitions</title>
 <style>
-:root{--bg:#fbfaf7;--fg:#1d2330;--mute:#5d6577;--line:#d9d6cc;--card:#fff;--acc:#1f4e79;--warn:#8a5a00;--warnbg:#fff4d6}
-@media (prefers-color-scheme:dark){:root{--bg:#14171f;--fg:#e6e8ee;--mute:#9aa3b5;--line:#2c3242;--card:#1b1f2a;--acc:#8fbce6;--warn:#f0c36a;--warnbg:#3a2f12}}
+:root{--bg:#fbfaf7;--fg:#1d2330;--mute:#5d6577;--line:#d9d6cc;--card:#fff;--acc:#1f4e79;--warn:#8a5a00;--warnbg:#fff4d6;--hlbg:#e8f0f8}
+@media (prefers-color-scheme:dark){:root{--bg:#14171f;--fg:#e6e8ee;--mute:#9aa3b5;--line:#2c3242;--card:#1b1f2a;--acc:#8fbce6;--warn:#f0c36a;--warnbg:#3a2f12;--hlbg:#22304a}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Georgia,serif}
 main{max-width:860px;margin:0 auto;padding:24px 16px 64px}
 h1{margin:0 0 4px;font-size:1.7rem}h2{font-size:1.2rem}h3{margin-top:28px;border-bottom:1px solid var(--line);padding-bottom:4px}
@@ -18,7 +18,14 @@ button{background:var(--acc);color:var(--bg);border:0;border-radius:6px;padding:
 .note{color:var(--mute);border-left:3px solid var(--line);padding-left:10px}
 ul.sections{padding-left:18px}.tag{margin-left:8px;font:.72rem sans-serif;border:1px solid var(--line);border-radius:10px;padding:1px 8px;color:var(--mute)}.tag.warnc{color:var(--warn);border-color:var(--warn)}
 details.term{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:8px 0}summary{cursor:pointer}
-.def{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}.same{margin:8px 0 0 12px;padding-left:10px;border-left:3px solid var(--acc)}.fed{background:var(--bg);padding:8px;margin-top:6px;font-size:.88rem;white-space:pre-wrap}
+.def{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}.seg{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:16px 0}.seghead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:1.05rem}
+.cites{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{font:.8rem sans-serif;border:1px solid var(--line);border-radius:6px;padding:2px 8px;background:var(--bg)}.chip em{color:var(--mute)}
+.segtext{margin:10px 0;line-height:1.7}.chunk{display:block}
+button.hl{font:inherit;color:inherit;background:var(--hlbg);border:0;border-bottom:2px solid var(--acc);padding:0 1px;cursor:pointer}button.hl[aria-expanded=true]{background:var(--acc);color:var(--bg)}
+.inline-def{margin:6px 0 10px 14px;padding:8px 12px;border-left:4px solid var(--acc);background:var(--bg);font-size:.92rem;line-height:1.45}
+details.all{margin-top:10px}.hint{color:var(--mute);font-size:.9rem}
+details#inputbox>summary{margin-bottom:6px;color:var(--mute)}
+.same{margin:8px 0 0 12px;padding-left:10px;border-left:3px solid var(--acc)}.fed{background:var(--bg);padding:8px;margin-top:6px;font-size:.88rem;white-space:pre-wrap}
 footer{margin-top:40px;color:var(--mute);font-size:.82rem}
 </style>
 </head>
@@ -26,7 +33,8 @@ footer{margin-top:40px;color:var(--mute);font-size:.82rem}
 <main>
 <h1>Relevant Definitions</h1>
 <p class="lede">Paste a Nebraska bill or draft. It finds the sections of law the bill amends and shows the statutory definitions that govern the bill's terms. Everything runs in your browser; nothing is uploaded.</p>
-<textarea id="input" placeholder="Paste bill text here, or choose a text file below"></textarea>
+<details id="inputbox" open><summary>Bill text (paste, or choose a PDF or text file below)</summary>
+<textarea id="input" placeholder="Paste bill text here"></textarea></details>
 <div class="bar">
 <input type="file" id="file" accept=".txt,.pdf,text/plain,application/pdf">
 <label><input type="checkbox" id="refs"> Include sections the bill only mentions</label>

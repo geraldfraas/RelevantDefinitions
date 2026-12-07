@@ -54,7 +54,8 @@ export function findTerms(text, applicable, stats = new Map(), commonAt = COMMON
   for (const m of text.matchAll(re)) {
     const key = lookup.get(m[0].toLowerCase().replace(/\s+/g, " "));
     if (!key) continue;
-    const f = found.get(key) || { key, matched: new Set(), count: 0, first: m.index };
+    const f = found.get(key) || { key, matched: new Set(), count: 0, first: m.index, spans: [] };
+    f.spans.push([m.index, m.index + m[0].length]);
     f.matched.add(m[0]);
     f.count++;
     found.set(key, f);
@@ -62,7 +63,7 @@ export function findTerms(text, applicable, stats = new Map(), commonAt = COMMON
   return [...found.values()]
     .map((f) => {
       const defs = byTerm.get(f.key).sort((a, b) => a.specificity - b.specificity);
-      return { term: defs[0].term, matched: [...f.matched], count: f.count, first: f.first, definitions: defs, common: (stats.get(f.key) || 0) >= commonAt || (freq.get(f.key) || 0) >= COMMON_SECTIONS, sections: freq.get(f.key) || 0 };
+      return { term: defs[0].term, matched: [...f.matched], count: f.count, first: f.first, spans: f.spans, definitions: defs, common: (stats.get(f.key) || 0) >= commonAt || (freq.get(f.key) || 0) >= COMMON_SECTIONS, sections: freq.get(f.key) || 0 };
     })
     .sort((a, b) => Number(a.common) - Number(b.common) || a.first - b.first);
 }
