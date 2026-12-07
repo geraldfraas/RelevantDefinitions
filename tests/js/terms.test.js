@@ -19,7 +19,7 @@ test("-y terms match -ies, and the narrowest definition comes first", () => {
 });
 
 test("common terms sort last", () => {
-  const a = [app(rec("1-1", "State", "Widget"))];
+  const a = [app(rec("1-1", "State", "Widget"), 3)];
   const hits = findTerms("State widget", a, new Map([["state", 50]]));
   assert.deepEqual(hits.map((h) => h.term), ["Widget", "State"]);
 });
@@ -27,7 +27,7 @@ test("common terms sort last", () => {
 import { pointerTarget, resolveSameAs } from "../../src/terms.js";
 
 test("a word that appears in many statute sections counts as common", () => {
-  const a = [app(rec("49-801", "Process", "Widget"))];
+  const a = [app(rec("49-801", "Process", "Widget"), 3)];
   const hits = findTerms("A process and a widget.", a, new Map(), 12, new Map([["process", 1281]]));
   assert.deepEqual(hits.map((h) => [h.term, h.common]), [["Widget", false], ["Process", true]]);
 });
@@ -65,4 +65,12 @@ test("a term written in parts in one section stays one definition", () => {
   const [h] = findTerms("commodity", [app(r)]);
   assert.equal(h.definitions.length, 1);
   assert.deepEqual(h.definitions[0].parts, ["Commodity shall mean x.", "Commodity shall not include y."]);
+});
+
+test("a common word defined for the act being read is not folded", () => {
+  const act = [app(rec("68-907", "Provider"), 1)]; // act-level scope
+  const [h] = findTerms("The provider shall act.", act, new Map([["provider", 15]]));
+  assert.equal(h.common, false);
+  const broad = [app(rec("49-801", "Provider"), 3)];
+  assert.equal(findTerms("The provider shall act.", broad, new Map([["provider", 15]]))[0].common, true);
 });

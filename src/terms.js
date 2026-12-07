@@ -28,6 +28,15 @@ function variants(lower) {
 export const COMMON_DEFINED_IN = 12; // defined in this many places or more
 export const COMMON_SECTIONS = 1000; // single word that appears in this many statute sections or more
 
+// A word is folded under "very common words" when it is used everywhere AND its governing definition is a
+// broad one (a whole chapter or all statutes), like "process" or "person". A definition written for the act
+// or sections being read ("Provider" in the Medical Assistance Act) is never folded, however common the word.
+const BROAD = 2; // specificity of a chapter-wide scope; all statutes is 3
+function foldable(defs, definedIn, commonAt, sections) {
+  if (!(definedIn >= commonAt || sections >= COMMON_SECTIONS)) return false;
+  return defs.every((d) => d.specificity >= BROAD);
+}
+
 export function findTerms(text, applicable, stats = new Map(), commonAt = COMMON_DEFINED_IN, freq = new Map()) {
   const byTerm = new Map();
   for (const a of applicable)
@@ -63,14 +72,14 @@ export function findTerms(text, applicable, stats = new Map(), commonAt = COMMON
   return [...found.values()]
     .map((f) => {
       const defs = byTerm.get(f.key).sort((a, b) => a.specificity - b.specificity);
-      return { term: defs[0].term, matched: [...f.matched], count: f.count, first: f.first, spans: f.spans, definitions: defs, common: (stats.get(f.key) || 0) >= commonAt || (freq.get(f.key) || 0) >= COMMON_SECTIONS, sections: freq.get(f.key) || 0 };
+      return { term: defs[0].term, matched: [...f.matched], count: f.count, first: f.first, spans: f.spans, definitions: defs, common: foldable(defs, stats.get(f.key) || 0, commonAt, freq.get(f.key) || 0), sections: freq.get(f.key) || 0 };
     })
     .sort((a, b) => Number(a.common) - Number(b.common) || a.first - b.first);
 }
 
 // "Pharmacy has the same meaning as defined in section 71-425" points to another definition.
 // Returns that definition (following a chain of such pointers), so the page can show it in place.
-const POINTER = /\b(?:same\s+meaning|meaning\s+(?:found|given|provided|stated|set\s+forth|ascribed)|(?:as\s+)?(?:such\s+term\s+is\s+)?defined)\b[^;.]{0,80}?\bsections?\s+(\d{1,3}-\d{1,4}(?:,\d{1,4})?(?:\.\d{1,3})?)/i;
+const POINTER = /\b(?:same\s+meaning|(?:meaning|definition)\s+(?:found|given|provided|stated|set\s+forth|ascribed)|(?:as\s+)?(?:such\s+term\s+is\s+)?defined)\b[^;.]{0,80}?\bsections?\s+(\d{1,3}-\d{1,4}(?:,\d{1,4})?(?:\.\d{1,3})?)/i;
 
 export function pointerTarget(text) {
   if (!text || text.length > 220) return null; // a long definition that merely mentions a section is not a pointer
