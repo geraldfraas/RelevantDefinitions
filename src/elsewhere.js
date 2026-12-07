@@ -38,6 +38,19 @@ export function buildElsewhere(data) {
 // Words of drafting grammar, not defined terms: a definition's own lead-in ("X means …") is not a term.
 const GRAMMAR = new Set(["means", "mean", "includes", "include", "including", "shall", "may", "section", "sections", "act"]);
 
+// A one-word term is marked only when it stands alone as a noun phrase: the words on either side are
+// function words or punctuation. "a hospital;" qualifies. "health center", "Indian Health Service" and
+// "Medicaid Services" do not, because the word is part of a longer phrase, which is not what was defined.
+const FUNCTION_WORDS = new Set("the a an of to for in on at by or and nor but any each every such this that these those its their his her with without from under over into than as if is are was were be been being shall may must will would can could not no all both either neither some other another which who whom whose where when whether upon per via also only same said".split(" "));
+export function standalone(text, a, b) {
+  const before = text.slice(0, a).match(/([A-Za-z0-9'’-]+)(\s*)$/);
+  if (before && !FUNCTION_WORDS.has(before[1].toLowerCase()) && before[2] !== "") return false;
+  const after = text.slice(b).match(/^(\s*)([A-Za-z0-9'’-]+)/);
+  if (after && after[1] !== "" && !FUNCTION_WORDS.has(after[2].toLowerCase())) return false;
+  if (before && before[2] === "" ) return false; // glued to a hyphenated or punctuated neighbour
+  return true;
+}
+
 export function findElsewhere(ix, text, exclude = new Set(), freq = new Map(), commonAt = 1000) {
   const words = [...text.matchAll(WORD)].map((m) => ({ n: normWord(m[0]), a: m.index, b: m.index + m[0].length }));
   const found = new Map();
@@ -51,9 +64,11 @@ export function findElsewhere(ix, text, exclude = new Set(), freq = new Map(), c
     if (!hit) { i++; continue; }
     const first = words[i], last = words[i + hit.n - 1];
     if (!exclude.has(hit.key) && hit.key.length > 2 && !GRAMMAR.has(hit.key) && !((freq.get(hit.key) || 0) >= commonAt)) {
-      const f = found.get(hit.key) || { key: hit.key, spans: [] };
-      f.spans.push([first.a, last.b]);
-      found.set(hit.key, f);
+      if (hit.n > 1 || standalone(text, first.a, last.b)) {
+        const f = found.get(hit.key) || { key: hit.key, spans: [] };
+        f.spans.push([first.a, last.b]);
+        found.set(hit.key, f);
+      }
     }
     i += hit.n;
   }
