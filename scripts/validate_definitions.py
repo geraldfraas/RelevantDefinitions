@@ -54,14 +54,15 @@ def validate(data):
                 errors.append(f"{sec}: scope range {start}..{end} is out of order or spans chapters")
         if scope.get("type") in ("sections", "section", "act", "chapter") and not scope.get("ranges"):
             errors.append(f"{sec}: scope type {scope['type']} but no ranges")
-        names = set()
+        names = {}  # a term may be written in parts ("X means ...", "X does not include ..."); only identical text is a slip
         for term in rec.get("terms", []):
             if not term.get("term") or not term.get("text"):
                 errors.append(f"{sec}: empty term or text")
             key = term.get("term", "").casefold()
-            if key in names:
-                warnings.append(f"{sec}: term defined twice in one section: {term.get('term')}")
-            names.add(key)
+            body = " ".join(term.get("text", "").split()).casefold()
+            if body and body in names.setdefault(key, set()):
+                warnings.append(f"{sec}: same definition text appears twice in one section: {term.get('term')}")
+            names[key].add(body)
             if term.get("cross_ref") and term["cross_ref"] not in position:
                 warnings.append(f"{sec}: cross reference to unknown section {term['cross_ref']}")
         if rec.get("needs_review"):
