@@ -32,6 +32,7 @@ export function chunks(text) {
   const re = /[.;:](?=\s+(?:[A-Z(]|\d))/g;
   for (const m of text.matchAll(re)) {
     const end = m.index + 1;
+    if (/(?:\b[A-Z]|U\.S\.C|\bet seq|\bNo|\bSec)$/.test(text.slice(Math.max(0, m.index - 6), m.index))) continue; // abbreviations are not sentence ends
     if (end - start < 60) continue; // do not break very short pieces off ("Sec. 2.")
     out.push({ start, end, text: text.slice(start, end) });
     start = end;
