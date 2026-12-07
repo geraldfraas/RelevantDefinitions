@@ -1,6 +1,8 @@
 // PDF text reader with no library. Lifted from geraldfraas/NE-Redliner (app.html, PDF reader) and kept as
 // close to the original as possible so fixes can flow both ways. Only the export and pdfToText are new.
 
+import { INS_START, INS_END, DEL_START, DEL_END, withoutMarks } from "./marks.js";
+
 export const PDFR=(()=>{
 const WSP=new Set([0,9,10,12,13,32]), DELIM='()<>[]{}/%';
 const NUM=/[+-]?(?:\d+\.?\d*|\.\d+)/y, REF=/\s+(\d+)\s+R(?![A-Za-z])/y, OBJ=/(\d+)\s+(\d+)\s+obj/y;
@@ -225,15 +227,18 @@ async function readAll(u8){
 return {readAll};
 })();
 
-// Plain text of a PDF, one string. Bills from the Legislature's drafting system carry line numbers in the
+// Text of a PDF as one string. Bills from the Legislature's drafting system carry line numbers in the
 // left margin, a running header and a page number; those rows are dropped. Any other PDF is read as is.
-// Returns { text, pages, struckLines } where struckLines counts lines with struck-out words
-// (deleted text in a bill). Struck words are kept in the text; the page says how many lines had them.
+//
+// Redline marks are read too: underlined words are new, struck-through words are deleted, and words
+// that are both count as nothing (new text already struck). They are written into `marked` as private-use
+// characters (see marks.js). `text` is the same without the marks and WITHOUT the deleted words, which is
+// how the bill would read if enacted. Returns { text, marked, pages, struckLines, insertedLines }.
 export async function pdfToText(u8) {
   const pages = await PDFR.readAll(u8);
-  const ST = 4.6, TOL = 1.4;
+  const UL = 8.3, ST = 4.6, TOL = 1.4;
   const out = [];
-  let struckLines = 0;
+  let struckLines = 0, insertedLines = 0;
   const rowsOf = (pg) => {
     const chars = pg.chars.slice().sort((a, b) => a.top - b.top || a.x0 - b.x0);
     const rows = [];
@@ -264,22 +269,48 @@ export async function pdfToText(u8) {
         if (!numbered(row)) continue; // not a numbered text line
         cs = cs.filter((c) => c.x0 >= 90);
       }
-      let t = "", px = null, struck = false;
+      // per-character flags: 1 = new, 2 = deleted, 0 = plain or both
+      const flagOf = (c) => {
+        const mid = (c.x0 + c.x1) / 2;
+        const hit = (off) => pg.lines.some((l) => Math.abs(l.top - (c.top + off)) < TOL && l.x0 - 1 <= mid && mid <= l.x1 + 1);
+        const u = hit(UL), s = hit(ST);
+        return u && s ? 3 : s ? 2 : u ? 1 : 0;
+      };
+      let t = "", px = null, prev = 0, any2 = false, any1 = false;
+      const items = [];
       for (const c of cs) {
-        if (px !== null && c.x0 - px > 2 && c.text !== " " && !t.endsWith(" ")) t += " ";
-        t += c.text;
+        if (px !== null && c.x0 - px > 2 && c.text !== " ") items.push({ text: " ", f: null });
+        items.push({ text: c.text, f: c.text.trim() ? flagOf(c) : null });
         px = c.x1;
-        if (!struck && c.text.trim()) {
-          const mid = (c.x0 + c.x1) / 2;
-          struck = pg.lines.some((l) => Math.abs(l.top - (c.top + ST)) < TOL && l.x0 - 1 <= mid && mid <= l.x1 + 1);
-        }
       }
+      // a space takes the flag of its neighbours when they agree
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].f !== null) continue;
+        let a = i - 1; while (a >= 0 && items[a].f === null) a--;
+        let b = i + 1; while (b < items.length && items[b].f === null) b++;
+        items[i].f = a >= 0 && b < items.length && items[a].f === items[b].f ? items[a].f : 0;
+      }
+      let cur = 0;
+      const open = (f) => (f === 1 ? INS_START : f === 2 ? DEL_START : "");
+      const close = (f) => (f === 1 ? INS_END : f === 2 ? DEL_END : "");
+      for (const it of items) {
+        const f = it.f === 3 ? 4 : it.f; // 4: new but struck, dropped
+        if (f === 4) { if (cur) { t += close(cur); cur = 0; } continue; }
+        if (f !== cur) { t += close(cur) + open(f); cur = f; }
+        if (f === 2) any2 = true; else if (f === 1) any1 = true;
+        t += it.text;
+      }
+      t += close(cur);
       t = t.replace(/\s+/g, " ").trim();
-      if (!t) continue;
-      if (struck) struckLines++;
+      if (!withoutMarks(t).trim()) continue;
+      if (any2) struckLines++;
+      if (any1) insertedLines++;
       out.push(t);
     }
     out.push("");
   });
-  return { text: out.join("\n").trim(), pages: pages.length, struckLines };
+  const marked = out.join("\n").trim();
+  const text = withoutMarks(marked.replace(new RegExp(DEL_START + "[^" + DEL_END + "]*" + DEL_END, "g"), ""))
+    .replace(/[ \t]{2,}/g, " ");
+  return { text, marked, pages: pages.length, struckLines, insertedLines };
 }

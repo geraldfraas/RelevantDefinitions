@@ -32,3 +32,29 @@ test("an ordinary PDF is read as plain text", async () => {
   assert.match(text, /A plain memo that cites section 39-1304\.02 once\./);
   assert.match(text, /Second line of the memo\./);
 });
+
+import { stripMarks, INS_START, INS_END, DEL_START, DEL_END } from "../../src/marks.js";
+
+test("struck words are left out of the text but kept in the marked version", async () => {
+  const { text, marked, struckLines } = await pdfToText(load("synthetic_bill.pdf"));
+  assert.equal(struckLines, 1);
+  // page 1 has the words struck; page 2 (unmarked) still reads "the cost shall be paid"
+  assert.equal((text.match(/the cost shall be paid/g) || []).length, 1);
+  assert.match(text, /of a public utility and by the road authority/);
+  assert.match(marked, new RegExp(DEL_START + "the cost shall be paid" + DEL_END));
+});
+
+test("stripMarks gives clean text, new ranges and deletions with positions", () => {
+  const m = INS_START + "(6)" + INS_END + " " + DEL_START + "(5)" + DEL_END + " Provider means " + INS_START + "an entity" + INS_END + " that acts";
+  const { clean, ins, dels } = stripMarks(m);
+  assert.equal(clean, "(6) Provider means an entity that acts");
+  assert.deepEqual(ins, [[0, 3], [19, 28]]);
+  assert.deepEqual(dels, [{ at: 4, text: "(5)" }]);
+  assert.equal(clean.slice(...ins[1]), "an entity");
+});
+
+test("underlined words are new", async () => {
+  const { marked, insertedLines } = await pdfToText(load("synthetic_bill.pdf"));
+  assert.equal(insertedLines, 1);
+  assert.match(marked, new RegExp(INS_START + "the road authority" + INS_END));
+});
