@@ -59,3 +59,10 @@ test("pointer lookup tolerates plurals and 'X or Y' term names", () => {
   assert.match(get("Rule").text, /standard/);
   assert.equal(get("Widget").found, false);
 });
+
+test("a term written in parts in one section stays one definition", () => {
+  const r = { section: "8-1705", terms: [{ term: "Commodity", text: "Commodity shall mean x." }, { term: "Commodity", text: "Commodity shall not include y." }] };
+  const [h] = findTerms("commodity", [app(r)]);
+  assert.equal(h.definitions.length, 1);
+  assert.deepEqual(h.definitions[0].parts, ["Commodity shall mean x.", "Commodity shall not include y."]);
+});

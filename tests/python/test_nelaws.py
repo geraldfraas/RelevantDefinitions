@@ -842,3 +842,18 @@ class FederalRemovedSection(unittest.TestCase):
             path.write_text('<DIV8 N="26.301" TYPE="SECTION"><HEAD>§ 26.301 xxx</HEAD><XREF ID="1">Link to an amendment.</XREF></DIV8>')
             got = federal.load_federal(raw, cite)
         self.assertIn("removed", got["problem"])
+
+
+class ValidatorDuplicates(unittest.TestCase):
+    def test_only_identical_duplicate_text_is_warned(self):
+        import json
+        import validate_definitions as v
+        data = json.load(open(Path(__file__).resolve().parent.parent.parent / "data" / "definitions.json"))
+        rec = data["definition_sections"][0]
+        base = {"term": "Widget", "text": "Widget means a thing."}
+        rec["terms"] = [base, {"term": "Widget", "text": "Widget does not include a gadget."}]
+        _, warnings = v.validate(data)
+        self.assertFalse([w for w in warnings if rec["section"] in w and "twice" in w])
+        rec["terms"] = [base, dict(base)]
+        _, warnings = v.validate(data)
+        self.assertTrue([w for w in warnings if rec["section"] in w and "twice" in w])

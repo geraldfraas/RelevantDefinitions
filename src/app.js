@@ -129,7 +129,7 @@ function termCard(t, r) {
   const d = el("details", { class: "term" }, el("summary", {}, el("b", {}, t.term), ` × ${t.count}`, t.definitions.length > 1 ? el("span", { class: "tag" }, `${t.definitions.length} definitions`) : null));
   for (const def of t.definitions) {
     const rec = def.record;
-    const box = el("div", { class: "def" }, el("p", {}, def.text));
+    const box = el("div", { class: "def" }, def.parts.map((x) => el("p", {}, x)));
     box.append(el("p", { class: "src" }, `Section ${rec.section}, applies to ${def.label}`, def.inferred ? el("span", { class: "tag warnc" }, "scope inferred, not stated in the statute") : null));
     if (rec.note) box.append(el("p", { class: "note" }, rec.note));
     for (const step of resolveSameAs(index, def, scopeLabel)) {

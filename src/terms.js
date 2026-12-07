@@ -35,7 +35,15 @@ export function findTerms(text, applicable, stats = new Map(), commonAt = COMMON
       const k = t.term.toLowerCase().trim();
       if (k.length < 2 || SKIP.has(k)) continue;
       if (!byTerm.has(k)) byTerm.set(k, []);
-      byTerm.get(k).push({ term: t.term, text: t.text, record: a.record, label: a.label, inferred: a.inferred, specificity: a.specificity, federal: t.federal || null });
+      const list = byTerm.get(k);
+      // A section can write one term in parts ("X means ..." then "X does not include ..."): keep them together.
+      const same = list.find((d) => d.record === a.record);
+      if (same) {
+        same.parts.push(t.text);
+        if (t.federal) same.federal = [...new Set([...(same.federal || []), ...t.federal])];
+        continue;
+      }
+      list.push({ term: t.term, text: t.text, parts: [t.text], record: a.record, label: a.label, inferred: a.inferred, specificity: a.specificity, federal: t.federal || null });
     }
   if (!byTerm.size) return [];
   const lookup = new Map();
