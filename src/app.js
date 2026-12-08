@@ -9,7 +9,7 @@ import { stripMarks, marksForSlice } from "./marks.js";
 import { pdfToText } from "./pdf.js";
 
 const $ = (id) => document.getElementById(id);
-let index, stats, titles, elsewhereIx, freq = new Map();
+let index, stats, titles, elsewhereIx, freq = new Map(), pointerTargets = new Map();
 
 function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
@@ -56,6 +56,10 @@ async function load() {
     try { // how often each word appears in the statutes; optional
       const f = await fetch("data/term_frequency.json");
       if (f.ok) freq = new Map(Object.entries(await f.json()));
+    } catch { /* the page works without it */ }
+    try { // definitions found by searching the target section of a "same meaning as in section X" pointer; optional
+      const f = await fetch("data/pointer_targets.json");
+      if (f.ok) pointerTargets = new Map(Object.entries(await f.json()));
     } catch { /* the page works without it */ }
     titles = new Map();
     for (const ch of Object.values(data.section_index)) for (const [s, , t] of ch) titles.set(s, t);
@@ -315,6 +319,23 @@ function termCard(t) {
   return d;
 }
 
+// A pointer whose target is not a definitions section that defines the term: show what was found by searching
+// the target section's text, or say plainly what could not be settled.
+function unresolvedPointer(step, def, rec) {
+  const found = pointerTargets.get(`${rec.section}|${(def.term || "").toLowerCase().trim()}`);
+  const title = titles.get(step.section);
+  if (found && found.status === "found_in_text") {
+    return el("div", { class: "same" }, el("p", { class: "src" }, `Refers to section ${step.section}${title ? ", " + title : ""}, an ordinary section rather than a definitions section. Its text says:`), el("p", {}, found.text),
+      el("p", { class: "src" }, el("span", { class: "tag warnc" }, "found by searching the section's text; check the statute")));
+  }
+  if (step.record) {
+    const names = step.record.terms.map((x) => x.term);
+    return el("p", { class: "note" }, `Refers to section ${step.section}, which defines ${names.slice(0, 8).join("; ")}${names.length > 8 ? "; …" : ""} but not this exact term. The pointer may cover only part of the definition. Read section ${step.section} in the statute.`);
+  }
+  const why = found && found.status === "repealed" ? "That section is repealed or transferred." : titles.has(step.section) ? "No sentence defining the term was found in its text." : "That section is not in the statute index (it may be renumbered or mistyped).";
+  return el("p", { class: "note" }, `Refers to section ${step.section}${title ? ", " + title : ""}, which is not a definitions section in this data. ${why} Look it up in the statute.`);
+}
+
 function defBlocks(t) {
   const wrap = el("div", {});
   for (const def of t.definitions) {
@@ -324,7 +345,7 @@ function defBlocks(t) {
     if (rec.note) box.append(el("p", { class: "note" }, rec.note));
     for (const step of resolveSameAs(index, def, scopeLabel)) {
       if (!step.found) {
-        box.append(el("p", { class: "note" }, `Refers to section ${step.section}, which is not a definitions section in this data. Look it up in the statute.`));
+        box.append(unresolvedPointer(step, def, rec));
         continue;
       }
       const inner = el("div", { class: "same" }, el("p", { class: "src" }, `Same meaning as section ${step.section}, which applies to ${step.label}:`), el("p", {}, step.text));

@@ -874,3 +874,22 @@ class ManualBackfillTexts(unittest.TestCase):
         self.assertNotIn("§207.21", cfr)
         for k in ("usc:2:431", "cfr:21:section:207.20"):
             self.assertIn("supplied by the project owner", m[k]["source"])
+
+
+class PointerTargets(unittest.TestCase):
+    def setUp(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+        import pointer_targets
+        self.pt = pointer_targets
+
+    def test_sentence_must_open_with_the_term(self):
+        text = "(16) Importer means any person who owns motor fuels at the time. (17) Motor fuel means gasoline and diesel."
+        self.assertTrue(self.pt.defining_sentence(text, "motor fuel").startswith("(17) Motor fuel means"))
+        self.assertIsNone(self.pt.defining_sentence("(16) Importer means any person who owns motor fuel.", "motor fuel"))
+
+    def test_alternate_term_is_read_from_the_pointer(self):
+        self.assertEqual(self.pt.alt_term("Postsecondary educational institution has the same meaning as postsecondary institution in section 85-2403;"), "postsecondary institution")
+
+    def test_u_s_c_is_not_a_sentence_end(self):
+        s = self.pt.defining_sentence("(b) Carrier means a carrier designated under 47 U.S.C. 214(e), as such section existed.", "carrier")
+        self.assertIn("214(e)", s)
