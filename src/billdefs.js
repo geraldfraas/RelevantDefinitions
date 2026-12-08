@@ -63,10 +63,10 @@ export function findPointers(text) {
       continue;
     }
     // a federal act section, usually followed by its U.S. Code citation: "section 1905(l)(2)(B) of the Social Security Act, 42 U.S.C. 1396d(l)(2)(B)"
-    const usc = tail.match(/^(.{0,160}?)\b(\d{1,2})\s+U\.?\s?S\.?\s?C\.?\s+(?:section\s+)?(\d+[a-z]{0,3}(?:-\d+[a-z]{0,3})?)((?:\([A-Za-z0-9]+\))*)/);
+    const usc = tail.match(/^(.{0,160}?)\b(\d{1,2})\s+U\.?\s?S\.?\s?C\.?\s+(?:section\s+)?(\d+[a-z]{0,3}(?:-\d+[a-z]{0,3})?)((?:\s?\([A-Za-z0-9]+\))*)/);
     if (usc) {
       const len = m[0].length + usc[0].length;
-      out.push({ kind: "federal", phrase, phraseStart, start: m.index, end: m.index + len, title: usc[2], section: usc[3], sub: usc[4], cite: `${usc[2]} U.S.C. ${usc[3]}${usc[4]}` });
+      out.push({ kind: "federal", phrase, phraseStart, start: m.index, end: m.index + len, title: usc[2], section: usc[3], sub: usc[4].replace(/\s+/g, ""), cite: `${usc[2]} U.S.C. ${usc[3]}${usc[4].replace(/\s+/g, "")}` });
     }
   }
   return out;

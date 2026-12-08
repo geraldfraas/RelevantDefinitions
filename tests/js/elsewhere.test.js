@@ -49,3 +49,13 @@ test("a one-word term inside a longer phrase is not standalone", () => {
   assert.equal(standalone(s, ...at("Medicaid")), false);
   assert.equal(standalone(s, ...at("home")), false);
 });
+
+import { inProperName } from "../../src/elsewhere.js";
+test("a capitalized term inside a longer name is part of the name", () => {
+  const s = "the federal Centers for Medicare and Medicaid Services; the Indian Health Care Improvement Act; a Medicare plan; (a) A Hospital shall";
+  const span = (w, n = 0) => { let i = -1; for (let k = 0; k <= n; k++) i = s.indexOf(w, i + 1); return [i, i + w.length]; };
+  assert.equal(inProperName(s, ...span("Medicare")), true);            // Centers for Medicare and Medicaid Services
+  assert.equal(inProperName(s, ...span("Health Care")), true);         // Indian Health Care Improvement Act
+  assert.equal(inProperName(s, ...span("Medicare", 1)), false);        // "a Medicare plan"
+  assert.equal(inProperName(s, ...span("Hospital")), false);           // "A Hospital shall"
+});
