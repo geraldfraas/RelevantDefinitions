@@ -1,0 +1,420 @@
+{
+"14-1802|city of the metropolitan class": {
+"status": "no_definition_found",
+"target": "14-101",
+"title": "Cities of the metropolitan class, defined; population required; general powers."
+},
+"20-308.01|disability": {
+"status": "no_definition_found",
+"target": "28-401",
+"title": "Terms, defined."
+},
+"21-1914|effective date of notice": {
+"status": "no_definition_found",
+"target": "21-1915",
+"title": "Notice."
+},
+"21-1914|notice": {
+"status": "no_definition_found",
+"target": "21-1915",
+"title": "Notice."
+},
+"21-214|effective date of notice": {
+"status": "no_definition_found",
+"target": "21-215",
+"title": "Notices and other communications."
+},
+"21-214|notice": {
+"status": "no_definition_found",
+"target": "21-215",
+"title": "Notices and other communications."
+},
+"21-214|qualified director": {
+"status": "no_definition_found",
+"target": "21-217",
+"title": "Qualified director."
+},
+"21-214|the phrase facts objectively ascertainable outside of a filed document or plan": {
+"status": "no_definition_found",
+"target": "21-203",
+"title": "Requirements for documents; extrinsic facts."
+},
+"21-403|business corporation": {
+"status": "no_definition_found",
+"target": "21-214",
+"title": "Act definitions."
+},
+"23-2518|internal revenue code": {
+"status": "no_definition_found",
+"target": "49-801.01",
+"title": "Internal Revenue Code; reference."
+},
+"25-21,298|human trafficking": {
+"status": "no_definition_found",
+"target": "28-830",
+"title": "Human trafficking; forced labor or services; terms, defined."
+},
+"25-3103|qualified assignment agreement": {
+"status": "no_definition_found",
+"target": "49-801.01",
+"title": "Internal Revenue Code; reference."
+},
+"26-102|household pet": {
+"status": "no_definition_found",
+"target": "54-902",
+"title": "Terms, defined."
+},
+"28-1008|animal": {
+"status": "no_definition_found",
+"target": "54-902",
+"title": "Terms, defined."
+},
+"28-1802|electronic communication device": {
+"status": "found_in_text",
+"target": "28-833",
+"text": "(a) Electronic communication device means any device which, in its ordinary and intended use, transmits by electronic means writings, sounds, visual images, or data of any nature to another electronic communication device;",
+"title": "Enticement by electronic communication device; penalty."
+},
+"29-2246|court": {
+"status": "no_definition_found",
+"target": "43-245",
+"title": "Terms, defined."
+},
+"29-3901|county conflict counsel": {
+"status": "no_definition_found",
+"target": "29-3934",
+"title": "County conflict counsel; employment or contract; duties; fees prohibited."
+},
+"29-4801|intimate partner": {
+"status": "found_in_text",
+"target": "28-323",
+"text": "(b) Intimate partner means a spouse; a former spouse; persons who have a child in common whether or not they have been married or lived together at any time; and persons who are or were involved in a dating relationship; and (c) Substantially equivalent offense means a violation of law that: (i) Is a criminal offense under federal law or the law of another state; and (ii) Has essentially the same elements as the violation of this section to which it is being compared.",
+"title": "Domestic assault; penalties."
+},
+"30-4502|charitable purpose": {
+"status": "no_definition_found",
+"target": "30-3831",
+"title": "(UTC 405) Charitable purposes; enforcement."
+},
+"38-2818.02|drug product": {
+"status": "no_definition_found",
+"target": "38-2841",
+"title": "Prescription drug or device or legend drug or device, defined."
+},
+"39-1302|state highway purposes": {
+"status": "no_definition_found",
+"target": "39-1320",
+"title": "State highway purposes; acquisition of property; eminent domain; purposes enumerated."
+},
+"42-1203|kidnapping": {
+"status": "no_definition_found",
+"target": "28-313",
+"title": "Kidnapping; penalties."
+},
+"42-1203|sexual assault": {
+"status": "no_definition_found",
+"target": "28-319",
+"title": "Sexual assault; first degree; penalty."
+},
+"42-1203|stalking": {
+"status": "no_definition_found",
+"target": "28-311.02",
+"title": "Stalking and harassment; legislative intent; terms, defined."
+},
+"43-1712.01|medical support": {
+"status": "found_in_text",
+"target": "43-512",
+"text": "(c) Medical support shall include all expenses associated with the birth of a child, cash medical support as defined in section 42-369, health care coverage as defined in section 44-3,144, and medical and hospital insurance coverage or membership in a health maintenance organization or preferred provider organization;",
+"title": "Application for assistance; procedure; maximum monthly assistance; payment; transitional benefits; terms, defined."
+},
+"43-3306|medical support": {
+"status": "found_in_text",
+"target": "43-512",
+"text": "(c) Medical support shall include all expenses associated with the birth of a child, cash medical support as defined in section 42-369, health care coverage as defined in section 44-3,144, and medical and hospital insurance coverage or membership in a health maintenance organization or preferred provider organization;",
+"title": "Application for assistance; procedure; maximum monthly assistance; payment; transitional benefits; terms, defined."
+},
+"43-3329|medical support": {
+"status": "found_in_text",
+"target": "43-512",
+"text": "(c) Medical support shall include all expenses associated with the birth of a child, cash medical support as defined in section 42-369, health care coverage as defined in section 44-3,144, and medical and hospital insurance coverage or membership in a health maintenance organization or preferred provider organization;",
+"title": "Application for assistance; procedure; maximum monthly assistance; payment; transitional benefits; terms, defined."
+},
+"43-3341|medical support": {
+"status": "found_in_text",
+"target": "43-512",
+"text": "(c) Medical support shall include all expenses associated with the birth of a child, cash medical support as defined in section 42-369, health care coverage as defined in section 44-3,144, and medical and hospital insurance coverage or membership in a health maintenance organization or preferred provider organization;",
+"title": "Application for assistance; procedure; maximum monthly assistance; payment; transitional benefits; terms, defined."
+},
+"44-3,144|authorized attorney": {
+"status": "found_in_text",
+"target": "43-512",
+"text": "(a) Authorized attorney shall mean an attorney, employed by the county subject to the approval of the county board, employed by the department, or appointed by the court, who is authorized to investigate and prosecute child, spousal, and medical support cases.",
+"title": "Application for assistance; procedure; maximum monthly assistance; payment; transitional benefits; terms, defined."
+},
+"44-3302|insurer": {
+"status": "no_definition_found",
+"target": "49-801",
+"title": "Statutes; terms, defined."
+},
+"44-5103|security certificate": {
+"status": "no_definition_found",
+"target": "8-102",
+"title": "Department; supervision and control of specified financial institutions; declaration of public purpose; director; order, decision, or determination; authority to prescribe conditions."
+},
+"44-6006|domestic": {
+"status": "no_definition_found",
+"target": "44-103",
+"title": "Terms, defined."
+},
+"44-6007|foreign": {
+"status": "no_definition_found",
+"target": "44-103",
+"title": "Terms, defined."
+},
+"44-9004|insurance group": {
+"status": "no_definition_found",
+"target": "44-2121",
+"title": "Terms, defined."
+},
+"44-9103|insurance group": {
+"status": "no_definition_found",
+"target": "44-2121",
+"title": "Terms, defined."
+},
+"48-1220|wage rate": {
+"status": "no_definition_found",
+"target": "48-1219",
+"title": "Discriminatory wage practices based on sex; policy."
+},
+"48-2208|meatpacking products": {
+"status": "no_definition_found",
+"target": "54-1902",
+"title": "Terms, defined."
+},
+"49-1430|in-kind contribution or expenditure": {
+"status": "no_definition_found",
+"target": "49-1415",
+"title": "Contribution, defined."
+},
+"59-1519|cigarettes": {
+"status": "no_definition_found",
+"target": "77-2601",
+"title": "Terms, defined."
+},
+"60-118.01|junk vehicle": {
+"status": "no_definition_found",
+"target": "39-101",
+"title": "Terms, defined."
+},
+"60-346.01|public power district": {
+"status": "no_definition_found",
+"target": "70-601",
+"title": "Terms, defined."
+},
+"66-1403|motor fuel": {
+"status": "no_definition_found",
+"target": "66-482",
+"title": "Terms, defined."
+},
+"66-2210|ethanol": {
+"status": "no_definition_found",
+"target": "66-482",
+"title": "Terms, defined."
+},
+"66-712|motor fuel": {
+"status": "no_definition_found",
+"target": "66-482",
+"title": "Terms, defined."
+},
+"69-2705|retailer": {
+"status": "no_definition_found",
+"target": "77-2601",
+"title": "Terms, defined."
+},
+"71-2471|pharmacist": {
+"status": "no_definition_found",
+"target": "38-2837",
+"title": "Practice of pharmacy, defined."
+},
+"71-3414|domestic abuse": {
+"status": "no_definition_found",
+"target": "42-903",
+"title": "Terms, defined."
+},
+"71-3425|lead organization": {
+"status": "no_definition_found",
+"target": "71-1626",
+"title": "Terms, defined."
+},
+"71-3601|local health officer": {
+"status": "no_definition_found",
+"target": "71-1626",
+"title": "Terms, defined."
+},
+"71-3702|brain injury": {
+"status": "no_definition_found",
+"target": "81-654",
+"title": "Brain injury registry; terms, defined."
+},
+"71-417|home health agency": {
+"status": "no_definition_found",
+"target": "38-2119",
+"title": "Social work practice or the practice of social work, defined."
+},
+"71-507|health care facility": {
+"status": "no_definition_found",
+"target": "71-419",
+"title": "Hospital, defined."
+},
+"71-9003|sex trafficking survivor": {
+"status": "no_definition_found",
+"target": "28-830",
+"title": "Human trafficking; forced labor or services; terms, defined."
+},
+"72-1262|qualifying mutual financial institution": {
+"status": "found_in_text",
+"target": "77-2365.01",
+"text": "Qualifying mutual financial institution means a state or federal mutual building and loan association, a state or federal mutual savings and loan association, a state or federal mutual savings bank, or a state or federal mutual organized bank, which has a main chartered office in this state, any branch thereof in this state, or any branch in this state of a qualifying mutual financial institution which maintained a main chartered office in this state prior to becoming a branch of such qualifying mutual financial institution, which, by its charter and bylaws, restricts the rights of the state or a political subdivision as an account holder as follows: (i) Interest in the qualifying mutual financial institution is limited to the withdrawal value of the state's or the political subdivision's account;",
+"title": "Funds of state or political subdivisions; deposit with qualifying mutual financial institutions; conditions."
+},
+"76-2404|affiliated licensee": {
+"status": "no_definition_found",
+"target": "81-885.01",
+"title": "Terms, defined."
+},
+"76-2412|licensee": {
+"status": "no_definition_found",
+"target": "81-885.01",
+"title": "Terms, defined."
+},
+"76-2711|homeowner": {
+"status": "no_definition_found",
+"target": "45-335",
+"title": "Terms, defined."
+},
+"77-1343|agricultural or horticultural land": {
+"status": "no_definition_found",
+"target": "77-1359",
+"title": "Agricultural and horticultural land; legislative findings; terms, defined."
+},
+"77-1411|qualified individual": {
+"status": "no_definition_found",
+"target": "77-1401",
+"title": "Terms, defined."
+},
+"77-23,110|qualifying mutual financial institution": {
+"status": "found_in_text",
+"target": "77-2365.01",
+"text": "Qualifying mutual financial institution means a state or federal mutual building and loan association, a state or federal mutual savings and loan association, a state or federal mutual savings bank, or a state or federal mutual organized bank, which has a main chartered office in this state, any branch thereof in this state, or any branch in this state of a qualifying mutual financial institution which maintained a main chartered office in this state prior to becoming a branch of such qualifying mutual financial institution, which, by its charter and bylaws, restricts the rights of the state or a political subdivision as an account holder as follows: (i) Interest in the qualifying mutual financial institution is limited to the withdrawal value of the state's or the political subdivision's account;",
+"title": "Funds of state or political subdivisions; deposit with qualifying mutual financial institutions; conditions."
+},
+"77-2387|qualifying mutual financial institution": {
+"status": "found_in_text",
+"target": "77-2365.01",
+"text": "Qualifying mutual financial institution means a state or federal mutual building and loan association, a state or federal mutual savings and loan association, a state or federal mutual savings bank, or a state or federal mutual organized bank, which has a main chartered office in this state, any branch thereof in this state, or any branch in this state of a qualifying mutual financial institution which maintained a main chartered office in this state prior to becoming a branch of such qualifying mutual financial institution, which, by its charter and bylaws, restricts the rights of the state or a political subdivision as an account holder as follows: (i) Interest in the qualifying mutual financial institution is limited to the withdrawal value of the state's or the political subdivision's account;",
+"title": "Funds of state or political subdivisions; deposit with qualifying mutual financial institutions; conditions."
+},
+"77-4003.03|covered tobacco product": {
+"status": "no_definition_found",
+"target": "77-4007",
+"title": "Tobacco products, defined."
+},
+"77-4007|tobacco products": {
+"status": "no_definition_found",
+"target": "77-2601",
+"title": "Terms, defined."
+},
+"79-1003|district": {
+"status": "no_definition_found",
+"target": "79-4,108",
+"title": "Unified system; interlocal agreement; contents; application; procedure; effect."
+},
+"79-1003|school year or school fiscal year": {
+"status": "no_definition_found",
+"target": "79-1091",
+"title": "School district; fiscal year."
+},
+"79-2202|local education agency": {
+"status": "no_definition_found",
+"target": "79-101",
+"title": "Terms, defined."
+},
+"79-2303|institution": {
+"status": "no_definition_found",
+"target": "79-101",
+"title": "Terms, defined."
+},
+"79-2902|early childhood education program": {
+"status": "found_in_text",
+"target": "79-1101",
+"text": "(b) Early childhood education program means any prekindergarten part-day or full-day program or in-home family support program with a stated purpose of promoting social, emotional, intellectual, language, physical, and aesthetic development and learning for children from birth to compulsory kindergarten-entrance age and family development and support;",
+"title": "Legislative findings and intent; terms, defined."
+},
+"79-824|certificated employee": {
+"status": "no_definition_found",
+"target": "79-101",
+"title": "Terms, defined."
+},
+"79-850|unified system": {
+"status": "found_in_text",
+"target": "79-4,108",
+"text": "(1) Unified system means two or more Class I, II, or III school districts participating in an interlocal agreement under the Interlocal Cooperation Act with approval from the State Committee for the Reorganization of School Districts.",
+"title": "Unified system; interlocal agreement; contents; application; procedure; effect."
+},
+"79-902|state school official": {
+"status": "no_definition_found",
+"target": "79-807",
+"title": "Terms, defined."
+},
+"81-1401|misdemeanor crime of domestic violence": {
+"status": "no_definition_found",
+"target": "28-1206",
+"title": "Possession of a deadly weapon by a prohibited person; penalty."
+},
+"81-15,263|local government": {
+"status": "no_definition_found",
+"target": "71-1626",
+"title": "Terms, defined."
+},
+"81-1709|project": {
+"status": "no_definition_found",
+"target": "81-173",
+"title": "Terms, defined."
+},
+"81-2014|officer": {
+"status": "no_definition_found",
+"target": "81-1401",
+"title": "Terms, defined."
+},
+"85-2303|volunteer fire department": {
+"status": "no_definition_found",
+"target": "35-1303",
+"title": "Terms, defined."
+},
+"85-2403|for-profit postsecondary institution": {
+"status": "no_definition_found",
+"target": "49-801.01",
+"title": "Internal Revenue Code; reference."
+},
+"86-1503|competitive provider": {
+"status": "no_definition_found",
+"target": "86-125",
+"title": "Communications provider; registration; requirements; administrative fine; civil penalty."
+},
+"86-1503|eligible telecommunications carrier": {
+"status": "found_in_text",
+"target": "86-134",
+"text": "and (b) Eligible telecommunications carrier means an eligible telecommunications carrier as designated under 47 U.S.C. 214(e), as such section existed on January 1, 2022.",
+"title": "Discontinuation of service."
+},
+"87-1102|institution of higher education": {
+"status": "no_definition_found",
+"target": "85-2403",
+"title": "Terms, defined."
+},
+"87-301|substance": {
+"status": "no_definition_found",
+"target": "28-401",
+"title": "Terms, defined."
+}
+}

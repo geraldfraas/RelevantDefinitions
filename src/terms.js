@@ -81,6 +81,13 @@ export function findTerms(text, applicable, stats = new Map(), commonAt = COMMON
 // Returns that definition (following a chain of such pointers), so the page can show it in place.
 const POINTER = /\b(?:same\s+meaning|(?:meaning|definition)\s+(?:found|given|provided|stated|set\s+forth|ascribed)|(?:as\s+)?(?:such\s+term\s+is\s+)?defined)\b[^;.]{0,80}?\bsections?\s+(\d{1,3}-\d{1,4}(?:,\d{1,4})?(?:\.\d{1,3})?)/i;
 
+// "has the same meaning as postsecondary institution in section 85-2403" names the term to look for there
+const ALT = /(?:same\s+meaning\s+as|meaning\s+(?:given|ascribed)\s+to)\s+(?:the\s+term\s+)?["“]?([^"”,;.]{2,60}?)["”]?\s+(?:in|under|by)\s+(?:the\s+)?sections?\s+\d/i;
+export function altTerm(text) {
+  const m = (text || "").match(ALT);
+  return m ? m[1].trim() : null;
+}
+
 export function pointerTarget(text) {
   if (!text || text.length > 220) return null; // a long definition that merely mentions a section is not a pointer
   const m = text.match(POINTER);
@@ -102,7 +109,7 @@ export function resolveSameAs(index, def, scopeLabelOf, depth = 0, seen = new Se
   seen.add(target);
   const rec = index.bySection.get(target);
   if (!rec) return [{ section: target, found: false }];
-  const want = pieces(def.term || "");
+  const want = [...pieces(altTerm(def.text) || def.term || ""), ...pieces(def.term || "")];
   const hit = rec.terms.find((t) => pieces(t.term).some((p) => want.includes(p))) || (rec.terms.length === 1 ? rec.terms[0] : null);
   if (!hit) return [{ section: target, found: false, record: rec }];
   const step = { section: target, found: true, term: hit.term, text: hit.text, record: rec, label: scopeLabelOf ? scopeLabelOf(rec) : "", inferred: Boolean(rec.scope.inferred), note: rec.note || null, federal: hit.federal || null };
