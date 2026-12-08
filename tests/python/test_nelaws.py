@@ -857,3 +857,20 @@ class ValidatorDuplicates(unittest.TestCase):
         rec["terms"] = [base, dict(base)]
         _, warnings = v.validate(data)
         self.assertTrue([w for w in warnings if rec["section"] in w and "twice" in w])
+
+
+class ManualBackfillTexts(unittest.TestCase):
+    def test_hand_supplied_texts_are_complete_and_sourced(self):
+        import json
+        m = json.load(open(Path(__file__).resolve().parents[2] / "data" / "federal_manual.json", encoding="utf-8"))
+        usc = m["usc:2:431"]["text"]
+        self.assertIn("(26) PERSONAL FUNDS", usc)
+        self.assertIn("day-to-day", usc)
+        self.assertNotIn("Page 26", usc)
+        self.assertTrue(usc.rstrip().endswith("of the property."))
+        cfr = m["cfr:21:section:207.20"]["text"]
+        self.assertTrue(cfr.startswith("(a) Owners or operators"))
+        self.assertTrue(cfr.rstrip().endswith("remain applicable."))
+        self.assertNotIn("§207.21", cfr)
+        for k in ("usc:2:431", "cfr:21:section:207.20"):
+            self.assertIn("supplied by the project owner", m[k]["source"])

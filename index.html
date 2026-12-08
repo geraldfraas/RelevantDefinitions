@@ -21,13 +21,13 @@ details.term{background:var(--card);border:1px solid var(--line);border-radius:6
 .def{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}.seg{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:16px 0}.seghead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:1.05rem}
 .cites{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{font:.8rem sans-serif;border:1px solid var(--line);border-radius:6px;padding:2px 8px;background:var(--bg)}.chip em{color:var(--mute)}
 .segtext{margin:10px 0;line-height:1.7}.chunk{display:block}
-button.hl{text-align:inherit;display:inline;white-space:normal;font:inherit;color:inherit;background:var(--hlbg);border:0;border-bottom:2px solid var(--acc);padding:0 1px;cursor:pointer}button.hl[aria-expanded=true]{background:var(--acc);color:var(--bg)}
+.hl{font:inherit;color:inherit;background:var(--hlbg);border:0;border-bottom:2px solid var(--acc);padding:0 1px;cursor:pointer}.hl[aria-expanded=true]{background:var(--acc);color:var(--bg)}
 .inline-def{margin:6px 0 10px 14px;padding:8px 12px;border-left:4px solid var(--acc);background:var(--bg);font-size:.92rem;line-height:1.45}
 details.all{margin-top:10px}.hint{color:var(--mute);font-size:.9rem}
 details#inputbox>summary{margin-bottom:6px;color:var(--mute)}
-@media print{button.hl[aria-expanded=true]{background:none;color:inherit;font-weight:700}details{display:block}}
-button.hl-billdef{background:var(--hlbg);border-bottom:2px solid #2b6cb0;border-radius:2px}
-button.hl-pointer,button.hl-else{border-bottom:2px dashed var(--muted,#888);background:transparent}
+@media print{.hl[aria-expanded=true]{background:none;color:inherit;font-weight:700}details{display:block}}
+.hl-billdef{background:var(--hlbg);border-bottom:2px solid #2b6cb0;border-radius:2px}
+.hl-pointer,.hl-else{border-bottom:2px dashed var(--muted,#888);background:transparent}
 .card-billdef{border-left-color:#2b6cb0}.card-pointer,.card-else{border-left-style:dashed}
 ins.new{background:rgba(46,160,67,.22);text-decoration:underline;text-decoration-thickness:1px}
 del.gone{color:#b3261e;text-decoration:line-through;opacity:.8}

@@ -234,8 +234,11 @@ function renderChunk(text, ch, spans, marks, holder) {
     const isNew = marks.ins.some(([a, b]) => a <= p && q <= b);
     let node;
     if (sp) {
-      node = el("button", { class: `hl hl-${sp.kind}`, type: "button", "aria-expanded": "false" }, piece);
-      node.addEventListener("click", () => toggleCard(holder, node, sp));
+      // a span, not a button: browsers treat buttons as boxes, so a long marked phrase would not wrap with the text
+      node = el("span", { class: `hl hl-${sp.kind}`, role: "button", tabindex: "0", "aria-expanded": "false" }, piece);
+      const open = () => toggleCard(holder, node, sp);
+      node.addEventListener("click", open);
+      node.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } });
     } else node = document.createTextNode(piece);
     line.append(isNew ? el("ins", { class: "new" }, node) : node);
   }

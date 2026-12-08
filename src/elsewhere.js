@@ -51,6 +51,24 @@ export function standalone(text, a, b) {
   return true;
 }
 
+// A capitalized phrase next to other capitalized words is part of a name ("Centers for Medicare and Medicaid
+// Services", "Indian Health Care Improvement Act"), not a use of the defined term.
+const BRIDGE = new Set(["of", "for", "and", "on", "in"]);
+const SKIP_CAP = new Set(["the", "a", "an", "section", "sec", "act"]);
+const capWord = (w) => /^[A-Z][a-z]/.test(w) && !SKIP_CAP.has(w.toLowerCase());
+export function inProperName(text, a, b) {
+  if (!/^[A-Z]/.test(text.slice(a, b))) return false;
+  const before = [...text.slice(Math.max(0, a - 80), a).matchAll(/[A-Za-z][A-Za-z'’-]*|[^\sA-Za-z]/g)].map((m) => m[0]);
+  const after = [...text.slice(b, b + 80).matchAll(/[A-Za-z][A-Za-z'’-]*|[^\sA-Za-z]/g)].map((m) => m[0]);
+  // skip up to two bridging words (of, for, and…), then ask whether a capitalized word is next to the term
+  const nextCap = (words) => {
+    let i = 0;
+    while (i < words.length && i < 2 && BRIDGE.has(words[i].toLowerCase())) i++;
+    return i < words.length && capWord(words[i]);
+  };
+  return nextCap(before.slice().reverse()) || nextCap(after);
+}
+
 export function findElsewhere(ix, text, exclude = new Set(), freq = new Map(), commonAt = 1000) {
   const words = [...text.matchAll(WORD)].map((m) => ({ n: normWord(m[0]), a: m.index, b: m.index + m[0].length }));
   const found = new Map();
@@ -64,7 +82,7 @@ export function findElsewhere(ix, text, exclude = new Set(), freq = new Map(), c
     if (!hit) { i++; continue; }
     const first = words[i], last = words[i + hit.n - 1];
     if (!exclude.has(hit.key) && hit.key.length > 2 && !GRAMMAR.has(hit.key) && !((freq.get(hit.key) || 0) >= commonAt)) {
-      if (hit.n > 1 || standalone(text, first.a, last.b)) {
+      if ((hit.n > 1 || standalone(text, first.a, last.b)) && !inProperName(text, first.a, last.b)) {
         const f = found.get(hit.key) || { key: hit.key, spans: [] };
         f.spans.push([first.a, last.b]);
         found.set(hit.key, f);

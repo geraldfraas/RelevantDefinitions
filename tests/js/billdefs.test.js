@@ -39,3 +39,9 @@ test("a definition ends at 'and (10)' even without a semicolon-capital split", (
   assert.deepEqual(d.map((x) => x.term), ["Sponsoring facility", "Waiver"]);
   assert.doesNotMatch(d[0].text, /Waiver/);
 });
+
+test("a federal citation keeps a subsection that the PDF set off with a space", () => {
+  const p = findPointers("(c) A federally qualified health center as defined in section 1905(l)(2)(B) of the federal Social Security Act, 42 U.S.C. 1396d(l)(2) (B), as such act existed;");
+  const f = p.find((x) => x.kind === "federal");
+  assert.equal(f.cite, "42 U.S.C. 1396d(l)(2)(B)");
+});
