@@ -45,3 +45,9 @@ test("a federal citation keeps a subsection that the PDF set off with a space", 
   const f = p.find((x) => x.kind === "federal");
   assert.equal(f.cite, "42 U.S.C. 1396d(l)(2)(B)");
 });
+
+test("the pointer phrase starts after the verb: 'means satisfactory evidence of ownership as defined in section 54-189'", () => {
+  const p = findPointers("each occurrence of the term in the Livestock Brand Act means satisfactory evidence of ownership as defined in section 54-189.");
+  assert.equal(p[0].phrase, "satisfactory evidence of ownership");
+  assert.equal(p[0].section, "54-189");
+});
