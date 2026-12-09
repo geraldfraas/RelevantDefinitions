@@ -47,6 +47,8 @@ export function standalone(text, a, b) {
   if (before && !FUNCTION_WORDS.has(before[1].toLowerCase()) && before[2] !== "") return false;
   const after = text.slice(b).match(/^(\s*)([A-Za-z0-9'’-]+)/);
   if (after && after[1] !== "" && !FUNCTION_WORDS.has(after[2].toLowerCase())) return false;
+  // "bills of lading", "cost for services": of/for join the word to a longer noun phrase that was not defined
+  if (after && /^(?:of|for)$/i.test(after[2]) && after[1] !== "") return false;
   if (before && before[2] === "" ) return false; // glued to a hyphenated or punctuated neighbour
   return true;
 }

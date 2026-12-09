@@ -6,6 +6,7 @@ import { splitBill, chunks } from "./segments.js";
 import { findBillDefinitions, findPointers } from "./billdefs.js";
 import { buildElsewhere, findElsewhere, normTerm } from "./elsewhere.js";
 import { stripMarks, marksForSlice } from "./marks.js";
+import { findMembership } from "./membership.js";
 import { pdfToText } from "./pdf.js";
 
 const $ = (id) => document.getElementById(id);
@@ -70,9 +71,11 @@ async function load() {
   }
 }
 
-export function analyzeText(text, includeReferenced) {
+export function analyzeText(text, includeReferenced, memberAnchor = null) {
   const cites = detectCitations(text);
   const chosen = [...cites.primary, ...(includeReferenced ? cites.referencedOnly : [])];
+  // A new section the bill makes part of an existing act is read against that act's definitions
+  if (!chosen.length && memberAnchor) chosen.push({ section: memberAnchor, roles: ["part of the act"] });
   const merged = new Map();
   const embedded = [];
   const unknown = [];
@@ -87,7 +90,9 @@ export function analyzeText(text, includeReferenced) {
     }
   }
   const terms = findTerms(text, [...merged.values()], stats, undefined, freq);
-  return { cites, chosen, merged, embedded, unknown, terms };
+  const applicableKeys = new Set();
+  for (const d of merged.values()) for (const x of d.record.terms) applicableKeys.add(normTerm(x.term));
+  return { cites, chosen, merged, embedded, unknown, terms, applicableKeys };
 }
 
 export function analyze(raw, includeReferenced) {
@@ -121,14 +126,29 @@ function render(raw, includeReferenced) {
   for (const w of whole.cites.warnings) out.append(el("p", { class: "warn" }, w));
   out.append(el("p", { class: "hint" }, "Each part of the bill is shown below with the definitions that apply to the statutes it cites. Marked words open their definition in place when clicked: solid underline, a governing definition; blue block, a term the bill defines itself; dashed, a pointer to another section or a term defined elsewhere in Nebraska law that does not govern this bill." + (marks.ins.length || marks.dels.length ? " New wording from the PDF is shaded; deleted wording is struck through and not analyzed." : "")));
 
-  for (const seg of splitBill(text)) out.append(renderSegment(seg, includeReferenced, marksForSlice(marks, seg.start, seg.end)));
+  const segs = splitBill(text);
+  const ctx = billContext(text, segs);
+  if (ctx.members.length) out.append(el("p", { class: "note" }, ctx.members.map((m) => `${m.act}: ${m.phrase.replace(/\s+/g, " ")}`).join(" ")));
+  for (const seg of segs) out.append(renderSegment(seg, includeReferenced, marksForSlice(marks, seg.start, seg.end), ctx));
 }
 
-function renderSegment(seg, includeReferenced, marks) {
+// What the bill says about itself: which new sections join an existing act, and the terms its sections define.
+function billContext(text, segs) {
+  const members = findMembership(text, index.data.acts || []);
+  const byNumber = new Map();
+  for (const m of members) for (const n of m.sections) if (!byNumber.has(n)) byNumber.set(n, m);
+  const defs = new Map(); // bill section number -> definitions written in it
+  for (const seg of segs) if (!seg.intro) defs.set(seg.number, findBillDefinitions(seg.text).map((d) => ({ ...d, from: seg.label, number_: seg.number })));
+  return { members, byNumber, defs, segs };
+}
+
+function renderSegment(seg, includeReferenced, marks, ctx = { members: [], byNumber: new Map(), defs: new Map(), segs: [] }) {
   const box = el("section", { class: "seg" });
-  const r = seg.intro ? null : analyzeText(seg.text, includeReferenced);
+  const member = ctx.byNumber.get(seg.number) || null;
+  const r = seg.intro ? null : analyzeText(seg.text, includeReferenced, member && member.anchor);
   const head = el("div", { class: "seghead" }, el("b", {}, seg.label));
   if (seg.intro) head.append(el("span", { class: "tag" }, "not analyzed: title and enacting clause"));
+  else if (member && r.chosen.some((c) => c.roles.includes("part of the act"))) head.append(el("span", { class: "tag" }, `new section of the ${member.act}, as this bill states`));
   else if (!r.chosen.length) head.append(el("span", { class: "tag" }, "cites no existing statute section"));
   box.append(head);
   if (r) {
@@ -145,7 +165,11 @@ function renderSegment(seg, includeReferenced, marks) {
   // What to mark in the text, in priority order: the bill's own definitions, pointers, governing terms,
   // then terms defined elsewhere. Overlaps go to the higher priority.
   const found = []; // { a, b, prio, key, build }
-  const billDefs = r ? findBillDefinitions(seg.text) : [];
+  // the bill's own definitions: those in this section, and those in sections that join the same act
+  const ownDefs = r ? (ctx.defs.get(seg.number) || findBillDefinitions(seg.text)) : [];
+  const groupDefs = [];
+  if (r && member) for (const [n, list] of ctx.defs) if (n !== seg.number && ctx.byNumber.get(n) === member) groupDefs.push(...list.map((x) => ({ ...x, other: true })));
+  const billDefs = [...ownDefs, ...groupDefs.filter((g) => !ownDefs.some((o) => normTerm(o.term) === normTerm(g.term)))];
   const defKeys = new Set(billDefs.map((d) => normTerm(d.term)));
   for (const d of billDefs) {
     const re = new RegExp(`(?<![\\w-])${escRe(d.term).replace(/\s+/g, "\\s+")}(?:s|es)?(?![\\w-])`, "gi");
@@ -159,7 +183,7 @@ function renderSegment(seg, includeReferenced, marks) {
     if (t.common) continue; // very common words are listed below, not marked
     for (const [a, b] of t.spans) found.push({ a, b, prio: 2, kind: "gov", key: "gov:" + t.term.toLowerCase(), build: () => el("div", {}, el("b", {}, t.term), defBlocks(t)) });
   }
-  const elsewhere = r ? findElsewhere(elsewhereIx, seg.text, new Set([...govKeys, ...defKeys]), freq) : [];
+  const elsewhere = r ? findElsewhere(elsewhereIx, seg.text, new Set([...govKeys, ...defKeys, ...r.applicableKeys]), freq) : [];
   for (const e of elsewhere) for (const [a, b] of e.spans) found.push({ a, b, prio: 3, kind: "else", key: "else:" + e.key, build: () => elsewhereCard(e) });
   const spans = [];
   for (const f of found.sort((x, y) => x.prio - y.prio || x.a - y.a)) if (!spans.some((s) => f.a < s.b && s.a < f.b)) spans.push(f);
@@ -259,7 +283,7 @@ function toggleCard(holder, btn, sp) {
 
 // A definition written in the bill itself, with the current statute wording beside it when there is one.
 function billDefCard(d, r) {
-  const wrap = el("div", { class: "billdef" }, el("b", {}, d.term), el("span", { class: "tag" }, "defined in this bill"));
+  const wrap = el("div", { class: "billdef" }, el("b", {}, d.term), el("span", { class: "tag" }, d.other ? `defined in this bill, ${d.from}` : "defined in this bill"));
   wrap.append(el("p", {}, d.number ? `${d.number} ${d.text}` : d.text));
   const key = normTerm(d.term);
   const current = r && r.terms.find((t) => normTerm(t.term) === key);
