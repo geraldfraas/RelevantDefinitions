@@ -293,9 +293,16 @@ function pointerCard(p) {
   const key = `usc:${p.title}:${p.section}`;
   const f = index.data.federal[key];
   wrap.append(el("p", { class: "src" }, `Federal: ${p.cite}`));
-  if (f && f.fetched) wrap.append(el("div", { class: "fed" }, el("b", {}, f.heading || f.cite), el("br"), clip(Object.values(f.text || {}).join("\n\n"), 2500)));
+  if (f && f.fetched) wrap.append(el("div", { class: "fed" }, el("b", {}, f.heading || f.cite), el("br"), clip(Object.values(f.text || {}).join("\n\n"), 2500), asOfNote(f)));
   else wrap.append(el("p", { class: "note" }, "Text not held. ", el("a", { href: `https://www.govinfo.gov/link/uscode/${p.title}/${p.section}?link-type=html`, target: "_blank", rel: "noopener" }, `Open ${p.title} U.S.C. ${p.section} on govinfo.gov`)));
   return wrap;
+}
+
+// A statute often cites federal law "as it existed on" a date, while the text downloaded is the current version.
+function asOfNote(f) {
+  if (!f || !f.fetched || f.source || !(f.as_of_dates || []).length) return null;
+  if (!/^(usc|cfr)/.test(f.key || "")) return null; // public laws are fixed text
+  return el("div", { class: "src" }, el("span", { class: "tag warnc" }, "date differs"), ` The statute cites this as it existed ${f.as_of_dates.join(" and ")}. The text shown is the current version and may differ.`);
 }
 
 function elsewhereBody(e) {
@@ -357,7 +364,7 @@ function defBlocks(t) {
     for (const key of def.federal || []) {
       const f = index.data.federal[key];
       if (!f) continue;
-      box.append(el("div", { class: "fed" }, el("b", {}, f.cite || key), f.fetched ? [" ", f.heading || "", el("br"), Object.values(f.text || {}).join("\n\n"), f.note ? el("div", { class: "src" }, f.note + (f.source ? " Source: " + f.source + "." : "")) : null] : [" (text not downloaded)", f.note ? el("div", { class: "src" }, f.note) : null]));
+      box.append(el("div", { class: "fed" }, el("b", {}, f.cite || key), f.fetched ? [" ", f.heading || "", el("br"), Object.values(f.text || {}).join("\n\n"), f.note ? el("div", { class: "src" }, f.note + (f.source ? " Source: " + f.source + "." : "")) : null, asOfNote(f)] : [" (text not downloaded)", f.note ? el("div", { class: "src" }, f.note) : null]));
     }
     wrap.append(box);
   }
