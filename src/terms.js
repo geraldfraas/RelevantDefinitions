@@ -1,5 +1,7 @@
 // Finds defined terms in bill text. Whole-word, case-insensitive, simple plurals, longest term first.
 
+import { normTerm, scan } from "./words.js";
+
 const SKIP = new Set(["terms", "term", "words", "phrases"]);
 
 export function termStats(data) {
@@ -10,20 +12,6 @@ export function termStats(data) {
       count.set(k, (count.get(k) || 0) + 1);
     }
   return count;
-}
-
-const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-function variants(lower) {
-  // "agency" also matches "agencies"; "board" also "boards"
-  const v = [lower];
-  if (/[^aeiou]y$/.test(lower)) v.push(lower.slice(0, -1) + "ies");
-  else if (/(s|x|z|ch|sh)$/.test(lower)) v.push(lower + "es");
-  else v.push(lower + "s");
-  // "bill of sale" -> "bills of sale": the plural belongs to the head noun, before the connector
-  const head = lower.match(/^(\S+)\s+((?:of|for|to|in|on|by|with|under)\s.+)$/);
-  if (head) v.push(...variants(head[1]).slice(1).map((h) => `${h} ${head[2]}`));
-  return v;
 }
 
 // applicable: [{record, specificity, label, inferred}] from definitionsFor(...).sections
@@ -58,24 +46,29 @@ export function findTerms(text, applicable, stats = new Map(), commonAt = COMMON
       list.push({ term: t.term, text: t.text, parts: [t.text], record: a.record, label: a.label, inferred: a.inferred, specificity: a.specificity, federal: t.federal || null });
     }
   if (!byTerm.size) return [];
-  const lookup = new Map();
-  for (const k of byTerm.keys()) for (const v of variants(k)) if (!lookup.has(v)) lookup.set(v, k);
-  const forms = [...lookup.keys()].sort((a, b) => b.length - a.length).map((f) => esc(f).replace(/\s+/g, "\\s+"));
-  const re = new RegExp(String.raw`(?<![\w-])(?:${forms.join("|")})(?![\w-])`, "gi");
+  // Terms are compared by normalized words, so a plural, a possessive or the plural of "bill" in "bills of sale"
+  // all find the defined term. Definitions that normalize alike (Noxious weed / Noxious weeds) are one term.
+  const byNorm = new Map();
+  for (const [k, defs] of byTerm) {
+    const nk = normTerm(k);
+    if (!nk) continue;
+    if (!byNorm.has(nk)) byNorm.set(nk, { lower: k, defs: [] });
+    byNorm.get(nk).defs.push(...defs);
+  }
+  const maxWords = Math.max(...[...byNorm.keys()].map((k) => k.split(" ").length));
   const found = new Map();
-  for (const m of text.matchAll(re)) {
-    const key = lookup.get(m[0].toLowerCase().replace(/\s+/g, " "));
-    if (!key) continue;
-    const f = found.get(key) || { key, matched: new Set(), count: 0, first: m.index, spans: [] };
-    f.spans.push([m.index, m.index + m[0].length]);
-    f.matched.add(m[0]);
+  for (const hit of scan(text, (k) => byNorm.has(k), maxWords)) {
+    const f = found.get(hit.key) || { key: hit.key, matched: new Set(), count: 0, first: hit.a, spans: [] };
+    f.spans.push([hit.a, hit.b]);
+    f.matched.add(text.slice(hit.a, hit.b).replace(/\s+/g, " "));
     f.count++;
-    found.set(key, f);
+    found.set(hit.key, f);
   }
   return [...found.values()]
     .map((f) => {
-      const defs = byTerm.get(f.key).sort((a, b) => a.specificity - b.specificity);
-      return { term: defs[0].term, matched: [...f.matched], count: f.count, first: f.first, spans: f.spans, definitions: defs, common: foldable(defs, stats.get(f.key) || 0, commonAt, freq.get(f.key) || 0), sections: freq.get(f.key) || 0 };
+      const { lower, defs: all } = byNorm.get(f.key);
+      const defs = all.sort((a, b) => a.specificity - b.specificity);
+      return { term: defs[0].term, matched: [...f.matched], count: f.count, first: f.first, spans: f.spans, definitions: defs, common: foldable(defs, stats.get(lower) || 0, commonAt, freq.get(lower) || 0), sections: freq.get(lower) || 0 };
     })
     .sort((a, b) => Number(a.common) - Number(b.common) || a.first - b.first);
 }

@@ -4,18 +4,10 @@
 
 import { pointerTarget } from "./terms.js";
 
-const MAX_WORDS = 8;
-const WORD = /[A-Za-z][A-Za-z'\-]*/g;
+import { normTerm, normWord, scan } from "./words.js";
+export { normTerm, normWord };
 
-export function normWord(w) {
-  const l = w.toLowerCase();
-  if (/[^aeiou]ies$/.test(l)) return l.slice(0, -3) + "y";
-  if (/(?:ss|us|is)$/.test(l)) return l;
-  if (/(?:ch|sh|x|z|s)es$/.test(l)) return l.slice(0, -2);
-  if (l.length > 3 && l.endsWith("s")) return l.slice(0, -1);
-  return l;
-}
-export const normTerm = (t) => (t.match(WORD) || []).map(normWord).join(" ");
+const MAX_WORDS = 8;
 
 export function buildElsewhere(data) {
   const byTerm = new Map();
@@ -72,17 +64,10 @@ export function inProperName(text, a, b) {
 }
 
 export function findElsewhere(ix, text, exclude = new Set(), freq = new Map(), commonAt = 1000) {
-  const words = [...text.matchAll(WORD)].map((m) => ({ n: normWord(m[0]), a: m.index, b: m.index + m[0].length }));
   const found = new Map();
-  let i = 0;
-  while (i < words.length) {
-    let hit = null;
-    for (let n = Math.min(ix.maxWords, words.length - i); n >= 1; n--) {
-      const key = words.slice(i, i + n).map((w) => w.n).join(" ");
-      if (ix.byTerm.has(key)) { hit = { key, n }; break; }
-    }
-    if (!hit) { i++; continue; }
-    const first = words[i], last = words[i + hit.n - 1];
+  for (const hit of scan(text, (k) => ix.byTerm.has(k), ix.maxWords)) {
+    const first = { a: hit.a }, last = { b: hit.b };
+    hit.n = hit.key.split(" ").length;
     if (!exclude.has(hit.key) && hit.key.length > 2 && !GRAMMAR.has(hit.key) && !((freq.get(hit.key) || 0) >= commonAt)) {
       if ((hit.n > 1 || standalone(text, first.a, last.b)) && !inProperName(text, first.a, last.b)) {
         const f = found.get(hit.key) || { key: hit.key, spans: [] };
@@ -90,7 +75,6 @@ export function findElsewhere(ix, text, exclude = new Set(), freq = new Map(), c
         found.set(hit.key, f);
       }
     }
-    i += hit.n;
   }
   return [...found.values()].map((f) => {
     const defs = ix.byTerm.get(f.key).map((d) => ({ ...d, borrowedBy: ix.borrowed.get(f.key + "|" + d.record.section) || 0 }));
