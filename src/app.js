@@ -50,6 +50,10 @@ async function load() {
     const res = await fetch("data/definitions.json");
     if (!res.ok) throw new Error(res.status);
     const data = JSON.parse(await readWithProgress(res));
+    try { // definitions written inside ordinary sections (scripts/inline_definitions.py); optional
+      const f = await fetch("data/inline_definitions.json");
+      if (f.ok) data.definition_sections.push(...(await f.json()).records);
+    } catch { /* the page works without it */ }
     index = buildIndex(data);
     stats = termStats(data);
     elsewhereIx = buildElsewhere(data);
@@ -350,6 +354,7 @@ function defBlocks(t) {
     const box = el("div", { class: "def" }, def.parts.map((x) => el("p", {}, x)));
     box.append(el("p", { class: "src" }, `Section ${rec.section}, applies to ${def.label}`, def.inferred ? el("span", { class: "tag warnc" }, "scope inferred, not stated in the statute") : null));
     if (rec.note) box.append(el("p", { class: "note" }, rec.note));
+    if (rec.inline) box.append(el("p", { class: "src" }, el("span", { class: "tag" }, "defined inside this section's own text"), ...(rec.scope.notes || []).map((n) => ` ${n}.`)));
     for (const step of resolveSameAs(index, def, scopeLabel)) {
       if (!step.found) {
         box.append(unresolvedPointer(step, def, rec));
