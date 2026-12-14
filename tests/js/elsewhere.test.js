@@ -59,3 +59,10 @@ test("a capitalized term inside a longer name is part of the name", () => {
   assert.equal(inProperName(s, ...span("Medicare", 1)), false);        // "a Medicare plan"
   assert.equal(inProperName(s, ...span("Hospital")), false);           // "A Hospital shall"
 });
+
+test("a one-word term followed by 'of' heads a longer phrase and is not standalone", () => {
+  const s = "including bills of lading, or a bill, or tags";
+  const a = s.indexOf("bills"), c = s.indexOf("bill,");
+  assert.equal(standalone(s, a, a + 5), false);
+  assert.equal(standalone(s, c, c + 4), true);
+});

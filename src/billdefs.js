@@ -42,7 +42,7 @@ function phraseBefore(text, at) {
   const out = [];
   for (let i = words.length - 1; i >= 0 && out.length < 6; i--) {
     const w = words[i];
-    if (/[;:.,]$/.test(w) || /^\(\w{1,3}\)$/.test(w)) break;
+    if (/[;:.,]$/.test(w) || /^\(\w{1,3}\)$/.test(w) || /^(?:means?|includes?|is|are|has|have)$/i.test(w)) break; // the term starts after its verb
     out.unshift(w);
   }
   while (out.length && LEAD_STOP.test(out[0])) out.shift();

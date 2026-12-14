@@ -20,6 +20,9 @@ function variants(lower) {
   if (/[^aeiou]y$/.test(lower)) v.push(lower.slice(0, -1) + "ies");
   else if (/(s|x|z|ch|sh)$/.test(lower)) v.push(lower + "es");
   else v.push(lower + "s");
+  // "bill of sale" -> "bills of sale": the plural belongs to the head noun, before the connector
+  const head = lower.match(/^(\S+)\s+((?:of|for|to|in|on|by|with|under)\s.+)$/);
+  if (head) v.push(...variants(head[1]).slice(1).map((h) => `${h} ${head[2]}`));
   return v;
 }
 
