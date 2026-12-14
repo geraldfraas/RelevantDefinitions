@@ -74,3 +74,21 @@ test("a common word defined for the act being read is not folded", () => {
   const broad = [app(rec("49-801", "Provider"), 3)];
   assert.equal(findTerms("The provider shall act.", broad, new Map([["provider", 15]]))[0].common, true);
 });
+
+test("a term defined in the plural matches the singular, and a possessive matches too", () => {
+  const a = [app(rec("2-953", "Noxious weeds", "County assessor"))];
+  const hits = findTerms("It is a noxious weed. The county assessor's office, and noxious weeds.", a);
+  assert.deepEqual(hits.map((h) => [h.term, h.count]).sort(), [["County assessor", 1], ["Noxious weeds", 2]]);
+});
+
+test("every word of a term may be plural", () => {
+  const a = [app(rec("43-1", "Intermediate care facility for person with developmental disability"))];
+  const hits = findTerms("intermediate care facilities for persons with developmental disabilities", a);
+  assert.equal(hits.length, 1);
+});
+
+test("a phrase split by punctuation is not the term", () => {
+  const a = [app(rec("54-172", "Bill of sale"))];
+  assert.equal(findTerms("a bill, of sale", a).length, 0);
+  assert.equal(findTerms("a bill of sale", a).length, 1);
+});
