@@ -893,3 +893,32 @@ class PointerTargets(unittest.TestCase):
     def test_u_s_c_is_not_a_sentence_end(self):
         s = self.pt.defining_sentence("(b) Carrier means a carrier designated under 47 U.S.C. 214(e), as such section existed.", "carrier")
         self.assertIn("214(e)", s)
+
+
+class InlineDefinitions(unittest.TestCase):
+    def setUp(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+        import inline_definitions
+        self.mod = inline_definitions
+
+    def terms(self, text):
+        return [(t, b[:30]) for t, b, _, _ in self.mod.read_section(text.split("\n"))]
+
+    def test_single_term_in_a_sentence(self):
+        got = self.terms("(1) Something else applies. (2) As used in this section, retained net income means the sum of net income less dividends.")
+        self.assertEqual([t for t, _ in got], ["retained net income"])
+
+    def test_list_run_into_one_paragraph(self):
+        got = self.terms("For purposes of this subdivision: (i) Last fiscal year means the most recent year; (ii) Annual interest means the interest paid.")
+        self.assertEqual([t for t, _ in got], ["Last fiscal year", "Annual interest"])
+
+    def test_list_on_following_lines_stops_at_a_non_definition(self):
+        got = self.terms("For purposes of this section:\n(a) Charity means a nonprofit;\n(b) Fund means a pool of money;\n(c) The application shall be filed on a form prescribed by the commissioner.")
+        self.assertEqual([t for t, _ in got], ["Charity", "Fund"])
+
+    def test_rules_are_not_definitions(self):
+        self.assertEqual(self.terms("For purposes of this section, the court may order a person who includes false facts to pay costs."), [])
+
+    def test_leading_article_is_dropped(self):
+        got = self.terms("For purposes of this section, a contact hour means fifty minutes of instruction.")
+        self.assertEqual([t for t, _ in got], ["contact hour"])
